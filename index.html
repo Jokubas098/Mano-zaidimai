@@ -2,420 +2,208 @@
 <html lang="lt">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mano žaidimai</title>
+<meta name="claude:search" content="Lietuviškų mokomųjų žaidimų svetainė mokytojams. Joje galima išbandyti rašybos klausimą, filtruoti žaidimus pagal dalyką, juos paleisti ir atidaryti pabėgimo kambarį ar viktoriną visai klasei. Ryškiai mėlynas viršus su piešta klasės lenta.">
+<meta name="description" content="Lietuviški mokomieji žaidimai pamokoms. Veikia naršyklėje, nieko diegti nereikia.">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-  :root {
-    --bg: #0f0f13;
-    --surface: #1a1a22;
-    --surface2: #22222e;
-    --border: rgba(255,255,255,0.07);
-    --border2: rgba(255,255,255,0.14);
-    --text: #f0eef8;
-    --muted: #8a87a0;
-    --accent: #7c6af7;
-    --accent2: #a98fff;
-    --radius: 14px;
-    --radius-sm: 8px;
-  }
-
-  body {
-    background: var(--bg);
-    color: var(--text);
-    font-family: 'Segoe UI', system-ui, sans-serif;
-    min-height: 100vh;
-    padding: 0 0 4rem;
-  }
-
-  /* HEADER */
-  header {
-    padding: 3rem 2rem 2rem;
-    max-width: 900px;
-    margin: 0 auto;
-  }
-
-  .site-title {
-    font-size: clamp(2rem, 5vw, 3.2rem);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-    background: linear-gradient(135deg, #fff 30%, var(--accent2));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .site-sub {
-    margin-top: 0.5rem;
-    font-size: 1rem;
-    color: var(--muted);
-  }
-
-  /* CONTROLS */
-  .controls {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 0 2rem 1.5rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    align-items: center;
-  }
-
-  .search-wrap {
-    flex: 1;
-    min-width: 200px;
-    position: relative;
-  }
-
-  .search-wrap svg {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--muted);
-    pointer-events: none;
-  }
-
-  input[type="search"] {
-    width: 100%;
-    background: var(--surface);
-    border: 1px solid var(--border2);
-    border-radius: var(--radius-sm);
-    padding: 0.65rem 1rem 0.65rem 2.75rem;
-    color: var(--text);
-    font-size: 0.95rem;
-    outline: none;
-    transition: border-color 0.15s;
-  }
-
-  input[type="search"]:focus { border-color: var(--accent); }
-  input[type="search"]::placeholder { color: var(--muted); }
-
-  .filters {
-    display: flex;
-    gap: 0.5rem;
-    flex-wrap: wrap;
-  }
-
-  .filter-btn {
-    background: var(--surface);
-    border: 1px solid var(--border2);
-    border-radius: 999px;
-    padding: 0.45rem 1rem;
-    color: var(--muted);
-    font-size: 0.85rem;
-    cursor: pointer;
-    transition: all 0.15s;
-    white-space: nowrap;
-  }
-
-  .filter-btn:hover { border-color: var(--accent); color: var(--text); }
-  .filter-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
-
-  /* COUNT */
-  .count {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 0 2rem 1rem;
-    font-size: 0.85rem;
-    color: var(--muted);
-  }
-
-  /* GRID */
-  .grid {
-    max-width: 900px;
-    margin: 0 auto;
-    padding: 0 2rem;
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 1rem;
-  }
-
-  /* CARD */
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
-    cursor: pointer;
-    transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
-    text-decoration: none;
-    color: inherit;
-    display: block;
-  }
-
-  .card:hover {
-    transform: translateY(-3px);
-    border-color: var(--border2);
-    box-shadow: 0 12px 32px rgba(0,0,0,0.4);
-  }
-
-  .card-thumb {
-    width: 100%;
-    aspect-ratio: 16/9;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 3rem;
-    position: relative;
-  }
-
-  .card-body { padding: 1rem 1.1rem 1.1rem; }
-
-  .card-title {
-    font-size: 1rem;
-    font-weight: 600;
-    color: var(--text);
-    margin-bottom: 4px;
-  }
-
-  .card-desc {
-    font-size: 0.82rem;
-    color: var(--muted);
-    line-height: 1.5;
-    margin-bottom: 0.75rem;
-  }
-
-  .card-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .tag {
-    font-size: 0.72rem;
-    padding: 3px 9px;
-    border-radius: 999px;
-    border: 1px solid var(--border2);
-    color: var(--muted);
-  }
-
-  .badge {
-    font-size: 0.72rem;
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-weight: 600;
-  }
-
-  .badge-new { background: rgba(124,106,247,0.2); color: var(--accent2); }
-  .badge-hot { background: rgba(239,98,74,0.2); color: #f9886a; }
-  .badge-classic { background: rgba(80,220,160,0.15); color: #50dca0; }
-
-  /* EMPTY */
-  .empty {
-    display: none;
-    grid-column: 1/-1;
-    text-align: center;
-    padding: 4rem 1rem;
-    color: var(--muted);
-  }
-  .empty .emoji { font-size: 2.5rem; display: block; margin-bottom: 0.75rem; }
-
-  /* THUMB COLORS */
-  .snake-bg   { background: linear-gradient(135deg,#0f3d26,#1a6b40); }
-  .tetris-bg  { background: linear-gradient(135deg,#0d1f4a,#1a3a8a); }
-  .puzzle-bg  { background: linear-gradient(135deg,#3a1a50,#6b2da0); }
-  .racing-bg  { background: linear-gradient(135deg,#4a1a00,#8a3a00); }
-  .card-game-bg { background: linear-gradient(135deg,#002a3a,#005a7a); }
-  .platformer-bg { background: linear-gradient(135deg,#2a1a00,#6a4400); }
-  .tictac-bg { background: linear-gradient(135deg, #052e16, #0ea5e9); }
-  .mail-bg { background: linear-gradient(135deg,#0e2788,#1538c4); }
-
-  @media (max-width: 600px) {
-    header, .controls, .count, .grid { padding-left: 1rem; padding-right: 1rem; }
-    .site-title { font-size: 1.9rem; }
-  }
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1430);--ink:light-dark(#121a3d,#eef1ff);--soft:light-dark(#4b5377,#b4bce0);--panel:light-dark(#ffe9a8,#2a2f55);--line:light-dark(#c9cfe8,#3a4272);--blue:light-dark(#2146d6,#1b37ab);--link:light-dark(#2146d6,#a9b9ff);--red:#ff5a45;--sun:#ffc933}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1,h2{font-weight:800;line-height:1.08;text-wrap:balance}h2{font-size:clamp(28px,4vw,40px)}h3{font-size:20px;line-height:1.25}
+.band{padding:clamp(36px,5vw,68px) max(16px,calc((100% - 1200px)/2),4vw)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:10px 20px;border:0;border-radius:10px;background:var(--red);color:#1c0905;font:700 16px/1.2 Rubik,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+[hidden]{display:none!important}
+.btn:hover{filter:brightness(1.08)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 
-<header>
-  <h1 class="site-title">Mano žaidimai</h1>
-  <p class="site-sub">10 žaidimų · HTML · veikia naršyklėje</p>
+<style>
+.hero{background:var(--blue);color:#fff;padding-top:18px;padding-bottom:0}
+nav{display:flex;flex-wrap:wrap;gap:4px 22px;align-items:center;margin-bottom:clamp(24px,4vw,52px)}
+nav b{font-size:20px;margin-right:auto}nav a{color:#fff;padding:10px 0;text-underline-offset:5px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,60px);align-items:center}
+.hero h1{font-size:clamp(34px,5vw,52px)}.hero .say p{font-size:18px;margin:18px 0 26px;max-width:34em}
+.scene{align-self:end}
+.screen{background:#fff6da;color:#121a3d;border:12px solid #121a3d;border-radius:14px;padding:clamp(18px,3vw,34px);text-align:center}
+.word{font-size:clamp(44px,7vw,76px);font-weight:800;line-height:1.1;margin:8px 0 18px}
+.word i{font-style:normal;display:inline-block;min-width:.7em;border-bottom:6px solid var(--red)}
+.pick{display:flex;gap:14px;justify-content:center}
+.pick button{width:84px;height:66px;border:0;border-radius:12px;background:#2146d6;color:#fff;font:800 34px/1 Rubik,sans-serif;cursor:pointer}
+.pick button:disabled{opacity:.35;cursor:default}.pick .ok{background:#ffc933;color:#121a3d;opacity:1!important}
+.msg{min-height:52px;margin-top:14px;font-weight:500}
+.msg button{border:0;background:none;color:#2146d6;font:700 16px Rubik,sans-serif;text-decoration:underline;cursor:pointer;min-height:44px}
+.kids{display:block;width:100%;margin-top:14px}
+@media(max-width:680px){.top{grid-template-columns:minmax(0,1fr)}nav b{width:100%}}
+</style>
+<header class="hero band">
+  <nav aria-label="Pagrindinis meniu"><b>Mano žaidimai</b><a href="#klasei">Visai klasei</a><a href="#zaidimai">Nemokami žaidimai</a><a href="#kaip">Kaip pradėti</a></nav>
+  <div class="top">
+    <div class="say">
+      <h1>Lietuviški žaidimai tavo pamokai</h1>
+      <p>Pasirink dalyką, atidaryk žaidimą ir rodyk jį klasei. Viskas veikia naršyklėje, nieko diegti nereikia.</p>
+      <a class="btn" href="#zaidimai">Rasti žaidimą</a>
+    </div>
+    <div class="scene">
+      <div class="screen">
+        <div>Kokia raidė praleista?</div>
+        <div class="word" id="word" aria-live="polite"></div>
+        <div class="pick" id="pick"></div>
+        <div class="msg" id="msg" aria-live="polite"></div>
+      </div>
+      <svg class="kids" viewBox="0 0 600 120" aria-hidden="true">
+        <g fill="#122a8f"><path d="M20 120c0-34 22-50 50-50s50 16 50 50z"/><circle cx="70" cy="46" r="28"/><path d="M480 120c0-34 22-50 50-50s50 16 50 50z"/><circle cx="530" cy="46" r="28"/></g>
+        <g fill="#ff5a45"><path d="M170 120c0-36 24-54 54-54s54 18 54 54z"/><path d="M262 92 296 26l14 7-26 74z"/></g>
+        <circle cx="224" cy="40" r="30" fill="#5b2c1b"/><circle cx="303" cy="22" r="11" fill="#f2b48c"/>
+        <path d="M330 120c0-34 22-52 52-52s52 18 52 52z" fill="#ffc933"/><circle cx="382" cy="42" r="29" fill="#2a1b12"/><circle cx="352" cy="24" r="13" fill="#2a1b12"/><circle cx="412" cy="24" r="13" fill="#2a1b12"/>
+        <path d="M42 34a30 30 0 0 1 56 0z" fill="#ffc933"/>
+      </svg>
+    </div>
+  </div>
 </header>
 
-<div class="controls">
-  <div class="search-wrap">
-    <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
-    <input type="search" id="search" placeholder="Ieškoti žaidimo..." autocomplete="off">
+<style>
+#klasei{background:var(--panel)}
+.lead{max-width:42em;margin:12px 0 30px;font-size:17px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:22px}
+.big article{background:var(--bg);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.big svg{display:block;width:100%}
+.big .in{padding:20px;display:flex;flex-direction:column;gap:10px;flex:1}
+.big ul{margin:0 0 8px;padding-left:20px}.big .act{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}
+.soon{color:var(--soft);font-weight:500}
+.act a:not(.btn){color:var(--link);font-weight:500;padding:10px 0}
+</style>
+<section class="band" id="klasei">
+  <h2>Žaidimai visai klasei</h2>
+  <p class="lead">Pabėgimo kambariai ir viktorinos, kurių užtenka visai klasei įtraukti.</p>
+  <div class="big">
+    <article>
+      <svg viewBox="0 0 400 190" aria-hidden="true"><path fill="#2b1748" d="M0 0h400v190H0z"/><circle cx="318" cy="52" r="30" fill="#ffc933"/><path fill="#1b0d30" d="M0 160h400v30H0z"/><path fill="#4b2d78" d="M60 40h110v130H60z"/><path fill="#6a45a3" d="M70 52h90v26H70zM70 86h90v26H70zM70 120h90v26H70z"/><g fill="#ff5a45"><circle cx="146" cy="65" r="5"/><circle cx="146" cy="99" r="5"/><circle cx="146" cy="133" r="5"/></g><path fill="#fff" d="M214 170V108a38 38 0 0 1 76 0v62l-13-12-12 12-13-12-13 12-12-12z"/><path fill="#d9d3ea" d="M276 80a38 38 0 0 1 14 28v62l-13-12z"/><circle cx="240" cy="108" r="6" fill="#2b1748"/><circle cx="264" cy="108" r="6" fill="#2b1748"/></svg>
+      <div class="in"><h3>Prakeiktas serveris</h3><p>Pabėgimo kambarys: virusas užrakino duris, o klasė turi atspėti slaptažodį, kol nesibaigė laikas.</p>
+      <ul><li>Mįslę, slaptažodį ir laiką nustato mokytojas</li><li>Mokinius galima stebėti realiu laiku</li></ul>
+      <div class="act"><a class="btn" data-ask hidden>Noriu išbandyti su klase</a><a href="https://jokubas098.github.io/Prakeiktas-serveris/helovinas.html">Pažiūrėti</a></div></div>
+    </article>
+    <article>
+      <svg viewBox="0 0 400 190" aria-hidden="true"><path fill="#0b5268" d="M0 0h400v190H0z"/><path fill="#08394a" d="M0 158h400v32H0z"/><path fill="#121a3d" d="M100 30h200v122H100z"/><path fill="#1f7f9c" d="M110 40h180v102H110z"/><path fill="#8fe0f2" d="M110 40h180L110 120z" opacity=".25"/><path fill="#121a3d" d="M76 152h248l14 14H62z"/><path fill="#ffc933" d="M168 88h64v42h-64z"/><path fill="#e0a412" d="M214 88h18v42h-18z"/><path d="M180 88V74a20 20 0 0 1 40 0v14" fill="none" stroke="#fff" stroke-width="8"/><circle cx="200" cy="106" r="6" fill="#121a3d"/><path fill="#121a3d" d="M197 108h6v13h-6z"/></svg>
+      <div class="in"><h3>Serverio įsilaužimas</h3><p>Viktorina: mokiniai atsako į klausimus, renka taškus ir bando atspėti vieni kitų žaidimo slaptažodžius.</p>
+      <ul><li>Trunka 3, 5, 7 arba 10 minučių</li><li>Galima žaisti po vieną arba komandomis</li><li>Mokytojai su paskyra kuria savo klausimus ir įkelia juos iš „Excel“</li></ul>
+      <div class="act"><a class="btn" data-ask hidden>Noriu išbandyti su klase</a><a href="https://jokubas098.github.io/Siaures-serverio-isilauzimas/">Pažiūrėti</a></div></div>
+    </article>
+    <article>
+      <svg viewBox="0 0 400 190" aria-hidden="true"><path fill="#10183f" d="M0 0h400v190H0z"/><g fill="#fff"><circle cx="40" cy="36" r="2"/><circle cx="110" cy="70" r="2"/><circle cx="350" cy="30" r="3"/><circle cx="300" cy="66" r="2"/><circle cx="70" cy="120" r="3"/></g><circle cx="330" cy="200" r="90" fill="#ff5a45"/><path d="M330 110a90 90 0 0 1 90 90h-60a110 110 0 0 0-30-90z" fill="#c93a2a"/><path fill="#3f63f0" d="M56 78h70v44H56zM246 78h70v44h-70z"/><path fill="#8fa5ff" d="M56 78h70v8H56zM246 78h70v8h-70z"/><path fill="#c5cbe0" d="M126 94h120v12H126z"/><rect x="152" y="56" width="68" height="88" rx="22" fill="#fff"/><path d="M196 56h2a22 22 0 0 1 22 22v44a22 22 0 0 1-22 22h-2z" fill="#c5cbe0"/><circle cx="178" cy="92" r="13" fill="#ffc933"/></svg>
+      <div class="in"><h3>Paslaptis stotyje „Aurora“</h3><p>Virtualus pabėgimo kambarys kosmoso stotyje su galvosūkiais, kuriems nereikia informatikos žinių.</p>
+      <ul><li>Trys kambariai: kajutė, laboratorija ir valdymo kabina</li><li>Užuominos padeda, kai užstringama</li><li>Pabaigoje rodomas laikas ir panaudotos užuominos</li></ul>
+      <div class="act"><a class="btn" data-ask hidden>Noriu išbandyti su klase</a><p class="soon">Netrukus</p></div></div>
+    </article>
   </div>
-  <div class="filters">
-    <button class="filter-btn active" data-filter="visi">Visi</button>
-    <button class="filter-btn" data-filter="logika">Logika</button>
-    <button class="filter-btn" data-filter="veiksmas">Veiksmas</button>
-    <button class="filter-btn" data-filter="strategija">Strategija</button>
-    <button class="filter-btn" data-filter="lenktynės">Lenktynės</button>
-  </div>
-</div>
+</section>
 
-<p class="count" id="count">Rodoma: 6 žaidimai</p>
+<style>
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 8px}
+.tools input{flex:1 1 220px;max-width:320px;min-height:46px;padding:8px 14px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px Rubik,sans-serif}
+.tools button{min-height:46px;padding:8px 16px;border:2px solid var(--line);border-radius:10px;background:none;color:var(--ink);font:500 16px Rubik,sans-serif;cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+#list a{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:4px 20px;align-items:center;padding:16px 0;border-bottom:2px solid var(--line);color:var(--ink);text-decoration:none}
+#list a:hover h3{text-decoration:underline;text-underline-offset:4px}
+#list svg{width:76px;height:76px;border-radius:14px;display:block}
+#list p{color:var(--soft);max-width:60ch}#list span{color:var(--link);font-weight:700}
+#none{padding:28px 0}
+.rest{margin-top:34px}.rest a{color:var(--link);display:inline-block;padding:10px 18px 10px 0;font-weight:500}
+@media(max-width:560px){#list a{grid-template-columns:60px minmax(0,1fr);gap:4px 14px;align-items:start}#list svg{width:60px;height:60px;grid-row:span 2}#list span{grid-column:2}}
+</style>
+<section class="band" id="zaidimai">
+  <h2>Nemokami žaidimai</h2>
+  <div class="tools"><input type="search" id="search" placeholder="Ieškoti žaidimo" aria-label="Ieškoti žaidimo" autocomplete="off"><span id="subj" style="display:contents"></span></div>
+  <div id="list"></div>
+  <p id="none" hidden>Tokio žaidimo nėra. Pabandyk kitą žodį arba dalyką.</p>
+  <div class="rest"><h3>Pertraukai</h3>
+    <a href="zaidimai/racing/index.html">Lenktynės</a><a href="zaidimai/platformer/index.html">Šuoliai per platformas</a><a href="zaidimai/tic%20tac/index.html">Kryžiukai nuliukai</a></div>
+</section>
 
-<div class="grid" id="grid">
-
-  <a class="card" href="zaidimai/snake/index.html" data-tags="veiksmas" data-title="snake">
-    <div class="card-thumb snake-bg">✏️</div>
-    <div class="card-body">
-      <div class="card-title">Ilgi ir trumpi balsiai</div>
-      <div class="card-desc">Pasirink teisingą balsį — trumpą ar ilgą. Lavina lietuvių kalbos rašybą.</div>
-      <div class="card-footer">
-        <span class="tag">Veiksmas</span>
-        <span class="badge badge-hot">🔥 Populiarus</span>
-      </div>
-    </div>
-  </a>
-
-  <a class="card" href="zaidimai/tetris/index.html" data-tags="logika" data-title="tetris">
-    <div class="card-thumb tetris-bg">🟦</div>
-    <div class="card-body">
-      <div class="card-title">Tetris</div>
-      <div class="card-desc">Sudėliok krintančias figūras ir valyk eiles kiek galima greičiau.</div>
-      <div class="card-footer">
-        <span class="tag">Logika</span>
-        <span class="badge badge-classic">⭐ Klasika</span>
-      </div>
-    </div>
-  </a>
-
-  <a class="card" href="zaidimai/dėlionė puzzle/index.html" data-tags="logika strategija" data-title="puzzle">
-    <div class="card-thumb puzzle-bg">🧩</div>
-    <div class="card-body">
-      <div class="card-title">Atspėk skaičių.</div>
-      <div class="card-desc">Interaktyvus skaičių spėjimo žaidimas su užuominomis, skirtingais sunkumo lygiais ir išsaugomu rekordu.</div>
-      <div class="card-footer">
-        <span class="tag">Logika</span>
-        <span class="badge badge-new">✨ Naujas</span>
-      </div>
-    </div>
-  </a>
-
-  <a class="card" href="zaidimai/racing/index.html" data-tags="lenktynės veiksmas" data-title="lenktynės racing">
-    <div class="card-thumb racing-bg">🏎️</div>
-    <div class="card-body">
-      <div class="card-title">Lenktynės</div>
-      <div class="card-desc">Lenktyniaukite trasoje, venk kliūčių ir pasiekk finišą pirmas.</div>
-      <div class="card-footer">
-        <span class="tag">Veiksmas</span>
-        <span class="badge badge-hot">🔥 Populiarus</span>
-      </div>
-    </div>
-  </a>
-
-  <a class="card" href="zaidimai/korteles/index.html" data-tags="strategija logika" data-title="kortelės kortų žaidimas">
-    <div class="card-thumb card-game-bg">🃏</div>
-    <div class="card-body">
-      <div class="card-title">Atminties žaidimas</div>
-      <div class="card-desc">Susirask visas poras ir laimi. Lavina atmintį ir dėmesį.</div>
-      <div class="card-footer">
-        <span class="tag">Strategija</span>
-        <span class="badge badge-new">✨ Naujas</span>
-      </div>
-    </div>
-  </a>
-
-  <a class="card" href="zaidimai/platformer/index.html" data-tags="veiksmas" data-title="platformer šuoliai">
-    <div class="card-thumb platformer-bg">🦸</div>
-    <div class="card-body">
-      <div class="card-title">Platformer</div>
-      <div class="card-desc">Šokinėk per platformas, rink žvaigždes ir pasiekk lygį pabaigą.</div>
-      <div class="card-footer">
-        <span class="tag">Veiksmas</span>
-        <span class="badge badge-classic">⭐ Klasika</span>
-      </div>
-    </div>
-  </a>
-
-  <a class="card" href="zaidimai/tic tac/index.html" data-tags="lenktynės veiksmas" data-title="lenktynės racing">
-    <div class="card-thumb tictac-bg">❌⭕</div>
-    <div class="card-body">
-      <div class="card-title">Kryžiukai nuliukai</div>
-      <div class="card-desc">Dėk ❌ arba ⭕ į 3×3 langelių kvadratą ir stenkis sudėlioti tris vienodus ženklus vienoje eilėje, stulpelyje arba įstrižai.</div>
-      <div class="card-footer">
-        <span class="tag">Strategija</span>
-        <span class="badge badge-hot">🔥 Populiarus</span>
-      </div>
-    </div>
-  </a>
-
- <a class="card" href="zaidimai/piano/index.html" data-tags="strategija logika" data-title="kortelės kortų žaidimas">
-    <div class="card-thumb card-game-bg">🎹</div>
-    <div class="card-body">
-      <div class="card-title">Piano play / quest</div>
-      <div class="card-desc">Išmok groti pianinu žaidimais.</div>
-      <div class="card-footer">
-        <span class="tag">Strategija</span>
-        <span class="badge badge-new">✨ Naujas</span>
-      </div>
-    </div>
-  </a>
-
-  <a class="card" href="zaidimai/veliavos/index.html" data-tags="veiksmas" data-title="snake">
-    <div class="card-thumb snake-bg">🏴</div>
-    <div class="card-body">
-      <div class="card-title">Vėliavų žaidimas</div>
-      <div class="card-desc">Žaidimas skirtas mokytis vėliavoms.</div>
-      <div class="card-footer">
-        <span class="tag">Veiksmas</span>
-        <span class="badge badge-hot">🔥 Populiarus</span>
-      </div>
-    </div>
-  </a>
-
-  <a class="card" href="zaidimai/detektyvo-pastas/index.html" data-tags="logika strategija" data-title="detektyvo paštas phishing apgaulė laiškai">
-    <div class="card-thumb mail-bg">📬</div>
-    <div class="card-body">
-      <div class="card-title">Detektyvo paštas</div>
-      <div class="card-desc">Tvarkyk pašto dėžutę ir atpažink sukčių laiškus. Mokomasis žaidimas apie saugumą internete.</div>
-      <div class="card-footer">
-        <span class="tag">Logika</span>
-        <span class="badge badge-new">✨ Naujas</span>
-      </div>
-    </div>
-  </a>
- 
-  <div class="empty" id="empty">
-    <span class="emoji">🔍</span>
-    Žaidimas nerastas. Pabandyk kitą paiešką.
-  </div>
-
-</div>
+<style>
+#kaip{background:var(--sun);color:#121a3d}
+#kaip ol{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:26px}
+#kaip li{border-top:5px solid #121a3d;padding-top:14px}#kaip li p{margin-top:6px}
+footer{background:var(--blue);color:#fff;display:flex;flex-wrap:wrap;gap:18px 40px;align-items:center;justify-content:space-between}
+footer p{margin-top:8px}
+</style>
+<section class="band" id="kaip">
+  <h2>Kaip pradėti</h2>
+  <ol>
+    <li><h3>Išbandyk pats</h3><p>Atidaryk žaidimą ir pereik jį prieš pamoką.</p></li>
+    <li><h3>Parodyk klasei</h3><p>Rodyk žaidimą ekrane arba pasidalyk nuoroda su mokiniais.</p></li>
+    <li><h3>Aptark, kas nepavyko</h3><p>Klaidos parodo, ką verta pakartoti kitą pamoką.</p></li>
+  </ol>
+</section>
+<footer class="band"><div><h2>Mano žaidimai</h2><p>Lietuviški žaidimai pamokoms ir pertraukoms.</p><p><a href="senas.html" style="color:#fff">Senasis svetainės išdėstymas</a></p></div><a class="btn" data-ask hidden>Parašyti</a></footer>
 
 <script>
-  const cards = Array.from(document.querySelectorAll('.card'));
-  const searchInput = document.getElementById('search');
-  const filterBtns = document.querySelectorAll('.filter-btn');
-  const countEl = document.getElementById('count');
-  const emptyEl = document.getElementById('empty');
-  let activeFilter = 'visi';
+{
+// ĮRAŠYK „GOOGLE“ FORMOS NUORODĄ ČIA. Kol ji tuščia, prašymų mygtukai nerodomi.
+const FORMA = '';
 
-  function update() {
-    const q = searchInput.value.toLowerCase().trim();
-    let visible = 0;
-    cards.forEach(card => {
-      const title = card.dataset.title || '';
-      const tags = card.dataset.tags || '';
-      const matchSearch = !q || title.includes(q);
-      const matchFilter = activeFilter === 'visi' || tags.includes(activeFilter);
-      const show = matchSearch && matchFilter;
-      card.style.display = show ? 'block' : 'none';
-      if (show) visible++;
-    });
-    countEl.textContent = `Rodoma: ${visible} žaidim${visible === 1 ? 'as' : visible < 10 ? 'ai' : 'ų'}`;
-    emptyEl.style.display = visible === 0 ? 'block' : 'none';
-  }
+const $ = id => document.getElementById(id);
 
-  searchInput.addEventListener('input', update);
-
-  filterBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      filterBtns.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeFilter = btn.dataset.filter;
-      update();
-    });
+// --- Pavyzdinis klausimas viršuje ---
+const words = [['kn','ga','y','i'],['s','ris','ū','u'],['p','pa','u','ū'],['v','ras','y','i'],['l','pa','ū','u']];
+let n = 0;
+function ask() {
+  const [a, b, good, bad] = words[n % words.length];
+  $('word').innerHTML = `${a}<i>&nbsp;</i>${b}`;
+  $('msg').textContent = '';
+  $('pick').innerHTML = [good, bad].sort().map(x => `<button>${x}</button>`).join('');
+  $('pick').querySelectorAll('button').forEach(k => k.onclick = () => {
+    const right = k.textContent === good;
+    $('word').innerHTML = `${a}<i>${good}</i>${b}`;
+    $('pick').querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === good) x.className = 'ok'; });
+    $('msg').innerHTML = `${right ? 'Teisingai!' : `Ne, čia rašoma „${good}“.`} <button id="next">Kitas žodis</button>`;
+    $('next').onclick = () => { n++; ask(); };
   });
+}
+ask();
+
+// --- Žaidimų sąrašas: naują žaidimą pridėk čia ---
+const games = [
+  {t:'Detektyvo paštas', s:'Informatika', u:'zaidimai/detektyvo-pastas/index.html', d:'Tvarkyk pašto dėžutę ir atskirk tikrus laiškus nuo sukčių.', k:'phishing saugumas internete laiškai',
+   i:'<path fill="#ff5a45" d="M0 0h76v76H0z"/><path fill="#fff" d="M12 22h52v34H12z"/><path fill="#ffd9d3" d="m12 22 26 20 26-20z"/><circle cx="50" cy="48" r="11" fill="#8fe0f2" stroke="#121a3d" stroke-width="4"/><path stroke="#121a3d" stroke-width="6" d="m58 56 9 9"/>'},
+  {t:'Trumpas ar ilgas?', s:'Lietuvių kalba', u:'zaidimai/snake/index.html', d:'Pasirink trumpą arba ilgą balsį. Pabaigoje matai žodžius, kuriuos verta pakartoti.', k:'ilgi ir trumpi balsiai rašyba',
+   i:'<path fill="#ffc933" d="M0 0h76v76H0z"/><text x="38" y="55" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="48" fill="#121a3d">ū</text>'},
+  {t:'Vėliavų žaidimas', s:'Geografija', u:'zaidimai/veliavos/index.html', d:'Atpažink pasaulio vėliavas. Yra trys sunkumo lygiai, laikmatis ir užuominos.', k:'šalys sostinės žemynai',
+   i:'<path fill="#8fe0f2" d="M0 0h76v76H0z"/><path fill="#121a3d" d="M16 12h5v56h-5z"/><path fill="#ffc933" d="M21 14h40v11H21z"/><path fill="#1c7a46" d="M21 25h40v11H21z"/><path fill="#c4272f" d="M21 36h40v11H21z"/>'},
+  {t:'Piano Quest', s:'Muzika', u:'zaidimai/piano/index.html', d:'Mokykis groti ekrane, kompiuterio klaviatūra arba tikru pianinu per mikrofoną.', k:'pianinas natos dainos',
+   i:'<path fill="#2146d6" d="M0 0h76v76H0z"/><path fill="#fff" d="M10 16h17v46H10zM29 16h17v46H29zM48 16h17v46H48z"/><path fill="#121a3d" d="M22 16h11v28H22zM42 16h11v28H42z"/>'},
+  {t:'Atspėk skaičių', s:'Matematika', u:'zaidimai/d%C4%97lion%C4%97%20puzzle/index.html', d:'Surask skaičių nuo 1 iki 100 naudodamasis užuominomis.', k:'skaičiai spėjimas logika',
+   i:'<path fill="#2b1748" d="M0 0h76v76H0z"/><circle cx="38" cy="38" r="27" fill="#fff"/><circle cx="38" cy="38" r="19" fill="#ff5a45"/><text x="38" y="46" text-anchor="middle" font-family="Rubik,sans-serif" font-weight="800" font-size="24" fill="#fff">?</text>'},
+  {t:'Atminties žaidimas', s:'Dėmesys', u:'zaidimai/korteles/index.html', d:'Versk korteles ir rask visas aštuonias poras.', k:'kortelės poros atmintis',
+   i:'<path fill="#0b5268" d="M0 0h76v76H0z"/><rect x="12" y="16" width="25" height="44" rx="5" fill="#fff"/><rect x="40" y="16" width="25" height="44" rx="5" fill="#ffc933"/><circle cx="24.500" cy="38" r="7" fill="#ff5a45"/><circle cx="52.500" cy="38" r="7" fill="#ff5a45"/>'}
+];
+let subject = 'Visi';
+const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+function list() {
+  const q = plain($('search').value.trim());
+  const show = games.filter(g => (subject === 'Visi' || g.s === subject) && plain([g.t, g.s, g.d, g.k].join(' ')).includes(q));
+  $('list').innerHTML = show.map(g => `<a href="${g.u}"><svg viewBox="0 0 76 76" aria-hidden="true">${g.i}</svg><div><h3>${g.t}</h3><p>${g.s}. ${g.d}</p></div><span>Žaisti</span></a>`).join('');
+  $('none').hidden = show.length > 0;
+}
+$('subj').innerHTML = ['Visi', ...games.map(g => g.s)].map(s => `<button aria-pressed="${s === subject}">${s}</button>`).join('');
+$('subj').onclick = e => {
+  if (e.target.tagName !== 'BUTTON') return;
+  subject = e.target.textContent;
+  $('subj').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e.target));
+  list();
+};
+$('search').oninput = list;
+list();
+
+// --- Prašymų mygtukai ---
+document.querySelectorAll('[data-ask]').forEach(b => { b.hidden = !FORMA; b.href = FORMA || '#'; });
+}
 </script>
 </body>
 </html>
