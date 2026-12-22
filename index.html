@@ -133,6 +133,7 @@ nav b{font-size:20px;margin-right:auto}nav a{color:#fff;padding:10px 0;text-unde
 .plans .full{background:var(--blue);color:#fff}
 .plans b{font-size:clamp(34px,5vw,46px);font-weight:800;line-height:1.1;margin:8px 0 12px}.plans b small{font-size:17px;font-weight:500}
 .plans ul{margin:0 0 20px;padding-left:20px}.plans li{margin-bottom:6px}.plans .btn{margin-top:auto;align-self:flex-start}
+.prices,.buy{display:flex;flex-wrap:wrap;gap:0 28px}.buy{gap:10px;margin-top:auto}.plans .buy .btn{margin:0}.sun{background:var(--sun)}
 .fine{margin-top:18px;max-width:62ch}
 </style>
 <section class="band" id="pilna">
@@ -141,11 +142,11 @@ nav b{font-size:20px;margin-right:auto}nav a{color:#fff;padding:10px 0;text-unde
     <article><h3>Išbandyti</h3><b>0 €</b>
       <ul><li>22 bendrų žinių klausimai</li><li>Visa klasė žaidžia vienu metu</li><li>Komandos ir žaidimo trukmės pasirinkimas</li><li>Paskyros nereikia</li></ul>
       <a class="btn" href="https://jokubas098.github.io/Siaures-serverio-isilauzimas/">Žaisti nemokamai</a></article>
-    <article class="full"><h3>Pilna versija</h3><b>1 € <small>per mėnesį mokytojui</small></b>
+    <article class="full"><h3>Pilna versija</h3><div class="prices"><b>1 € <small>mėnesiui</small></b><b>10 € <small>metams</small></b></div>
       <ul><li>Savo klausimų rinkiniai bet kuriam dalykui</li><li>Klausimų įkėlimas iš „Excel“</li><li>Aštuoni klausimų tipai</li><li>Dalijimasis rinkiniais su kitais mokytojais</li></ul>
-      <button class="btn" data-ask="Serverio įsilaužimas: pilna versija">Noriu pilnos versijos</button></article>
+      <div class="buy"><button class="btn" data-ask="Serverio įsilaužimas: pilna versija mėnesiui (1 €)">Noriu mėnesiui</button><button class="btn sun" data-ask="Serverio įsilaužimas: pilna versija metams (10 €)">Noriu metams</button></div></article>
   </div>
-  <p class="fine">Kaina planuojama, mokėjimai dar neįjungti. Jei domina, atsiųsk prašymą ir gausi atsakymą pokalbyje.</p>
+  <p class="fine">Kaina vienam mokytojui, metai skaičiuojami 12 mėnesių nuo prieigos gavimo. Kainos planuojamos, mokėjimai dar neįjungti. Jei domina, atsiųsk prašymą ir gausi atsakymą pokalbyje.</p>
 </section>
 
 <style>
@@ -183,10 +184,10 @@ dialog small{font-size:14px;color:var(--soft)}
     <h2 id="askT">Noriu išbandyti su klase</h2>
     <label>Vardas<input id="fName" maxlength="80" autocomplete="name"></label>
     <label>El. paštas arba telefonas (nebūtina)<input id="fContact" maxlength="120"></label>
-    <label>Žaidimas<select id="fGame"><option>Prakeiktas serveris</option><option>Serverio įsilaužimas</option><option>Serverio įsilaužimas: pilna versija</option><option>Paslaptis stotyje Aurora</option><option>Naujas žaidimas mano pamokai</option></select></label>
+    <label>Žaidimas<select id="fGame"><option>Prakeiktas serveris</option><option>Serverio įsilaužimas</option><option>Serverio įsilaužimas: pilna versija mėnesiui (1 €)</option><option>Serverio įsilaužimas: pilna versija metams (10 €)</option><option>Paslaptis stotyje Aurora</option><option>Naujas žaidimas mano pamokai</option></select></label>
     <label>Mokykla (nebūtina)<input id="fSchool" maxlength="120" autocomplete="organization"></label>
     <label>Dalykas ir klasė (nebūtina)<input id="fClass" maxlength="120"></label>
-    <label>Ar mokėtum 1 € per mėnesį už pilną versiją?<select id="fPay"><option value="galbūt">Galbūt</option><option value="taip">Taip</option><option value="ne">Ne</option></select></label>
+    <label>Ar mokėtum už pilną versiją?<select id="fPay"><option value="galbūt">Galbūt</option><option value="taip">Taip</option><option value="ne">Ne</option></select></label>
     <div class="trap" aria-hidden="true"><input id="fWeb" tabindex="-1" autocomplete="off"></div>
     <small>Išsiuntęs gausi kodą ir galėsi su manimi susirašinėti svetainėje. Kontaktą naudosiu tik šiam prašymui. Mokinių duomenų nerašyk.</small>
     <p id="err" role="alert"></p>
