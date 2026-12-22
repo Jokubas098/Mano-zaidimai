@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paslaptis stotyje Aurora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful Genially-style escape game for 10–14 year olds
+   IDEA: an illustrated, clickable picture book of a space station – three rooms to explore
+   PICTURE: each room is a hand-drawn flat scene; objects glow, pop up and hide clues
+   COLOUR and TYPE: teal station walls, warm orange, sunny yellow, candy red, bright blue; Fredoka + Nunito
+   LAYOUT: one big scene card in the centre, inventory and timer under it, pop-up cards over it */
+:root{color-scheme:light;--bg:#ffe8c7;--ink:#1d2740;--card:#fff;--teal:#2a6f7a;--or:#ff8a3d;--ye:#ffd23f;--re:#ef476f;--bl:#3a86ff;--gr:#06d6a0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh;
+background-image:radial-gradient(circle at 10% 20%,#ffd9a6 0 80px,transparent 81px),radial-gradient(circle at 90% 80%,#ffd9a6 0 120px,transparent 121px)}
+h1,h2,h3,.f{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,52px)}h2{font-size:clamp(24px,4vw,32px)}
+.wrap{max-width:1080px;margin:0 auto;padding:clamp(14px,3vw,32px) max(3vw,12px)}
+[hidden]{display:none!important}
+button,input{font:inherit}
+.btn{font-family:Fredoka;font-weight:600;font-size:19px;min-height:48px;padding:10px 26px;border:0;border-radius:999px;background:var(--or);color:#fff;cursor:pointer;box-shadow:0 5px 0 #c9621d;transition:transform .1s}
+.btn:hover{transform:translateY(-2px)}.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c9621d}
+.btn.alt{background:#fff;color:var(--ink);box-shadow:0 5px 0 #d8c3a5}
+button:focus-visible,input:focus-visible,.hs:focus-visible{outline:4px solid var(--bl);outline-offset:3px}
+.stage{position:relative;aspect-ratio:5/3;width:min(100%,calc((100svh - 150px)*5/3));margin-inline:auto;border-radius:28px;overflow:hidden;background:var(--teal);box-shadow:0 14px 0 #e0b98a,0 18px 40px #0003;border:6px solid #fff}
+.pan{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;overscroll-behavior-x:contain}
+.pan::-webkit-scrollbar{display:none}
+#scene{display:block;width:100%;height:100%;transition:opacity .35s}
+.stage.fade #scene{opacity:0}
+@media(max-width:700px) and (orientation:portrait){
+ .stage{--h:min(64svh,560px);aspect-ratio:auto;height:var(--h);width:100%;border-radius:22px;border-width:4px}
+ #scene{width:calc(var(--h)*5/3);height:var(--h)}
+ .wrap{padding-inline:8px}
+ .nav{width:44px;height:44px;top:auto;bottom:70px;translate:none;animation:none}
+ .tools{top:8px;right:8px}.chip{top:8px;left:8px}
+ .toast{bottom:10px}
+}
+.hs{cursor:pointer;transition:filter .2s,transform .2s;transform-box:fill-box;transform-origin:center}
+.hs:hover{filter:drop-shadow(0 0 10px #fff) brightness(1.12)}
+.mk{fill:#ffd23f22;stroke:#ffd23f;stroke-width:6;stroke-dasharray:14 8;pointer-events:none;animation:mk 1.1s ease-in-out infinite}
+@keyframes mk{50%{opacity:.3}}
+.chip{position:absolute;top:12px;left:12px;background:#fff;border-radius:999px;padding:6px 16px;font-family:Fredoka;font-weight:600;font-size:clamp(14px,2vw,18px);box-shadow:0 3px 0 #0002}
+.tools{position:absolute;top:12px;right:12px;display:flex;gap:8px}
+.rb{width:48px;height:48px;border-radius:50%;border:0;background:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 4px 0 #0002;padding:0}
+.rb svg{width:26px;height:26px}
+.rb[aria-pressed=true]{background:var(--ye)}
+.nav{position:absolute;top:50%;translate:0 -50%;width:56px;height:56px;border-radius:50%;border:0;background:var(--ye);box-shadow:0 5px 0 #c9a21d;cursor:pointer;display:grid;place-items:center;animation:bob 1.4s infinite}
+.nav svg{width:28px;height:28px}
+.nav.l{left:12px}.nav.r{right:12px}
+@keyframes bob{50%{translate:0 calc(-50% - 5px)}}
+.toast{position:absolute;left:50%;bottom:14px;translate:-50% 0;width:min(92%,560px);background:#fff;border-radius:18px;padding:12px 18px;font-weight:700;box-shadow:0 6px 0 #0002;text-align:center;font-size:clamp(14px,2vw,17px);opacity:0;transition:opacity .25s,transform .25s;transform:translateY(10px);pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.bar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-top:22px}
+.inv{display:flex;gap:10px;align-items:center}
+.inv .lab{font-family:Fredoka;font-weight:600}
+.slot{width:64px;height:64px;border-radius:16px;background:#fff;border:3px dashed #e0b98a;display:grid;place-items:center}
+.slot.got{border:3px solid var(--gr)}
+.slot svg{width:44px;height:44px}
+.clock{font-family:Fredoka;font-weight:600;font-size:22px;background:#fff;border-radius:999px;padding:8px 18px;white-space:nowrap}
+.modal{position:fixed;inset:0;background:#1d274099;display:grid;place-items:center;padding:16px;z-index:20}
+.pop{position:relative;background:#fff;border-radius:28px;padding:clamp(18px,4vw,34px);width:min(560px,100%);max-height:92svh;overflow:auto;box-shadow:0 10px 0 #e0b98a;animation:pop .35s cubic-bezier(.3,1.6,.6,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border-radius:50%;border:0;background:#ffe8c7;font-size:22px;cursor:pointer;font-family:Fredoka}
+.pop h2{margin-bottom:10px;padding-right:44px}
+.pop p{margin:.4em 0}
+.bigN{font-family:Fredoka;font-weight:700;font-size:96px;line-height:1;text-align:center;margin:10px 0}
+.pic{display:flex;justify-content:center;margin:12px 0}.pic svg{width:180px;height:140px}
+.dials{display:flex;gap:12px;justify-content:center;margin:18px 0}
+.dial{display:flex;flex-direction:column;align-items:center;gap:6px}
+.dial button{width:56px;height:44px;border-radius:12px;border:0;background:#ffe8c7;cursor:pointer;font-family:Fredoka;font-size:20px}
+.dial output{width:64px;height:76px;border-radius:14px;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:Fredoka;font-size:42px}
+.word{display:block;margin:18px auto;width:min(100%,300px);text-align:center;font-family:Fredoka;font-size:34px;letter-spacing:.25em;text-transform:uppercase;padding:10px;border-radius:16px;border:4px solid var(--ink)}
+.center{text-align:center}
+.eq{display:grid;gap:10px;margin:16px 0;font-family:Fredoka;font-size:30px}
+.eq div{display:flex;align-items:center;gap:8px;justify-content:center;background:#f3f7fa;border-radius:14px;padding:6px}
+.eq svg{width:40px;height:40px}
+.dots{display:flex;gap:10px;justify-content:center;align-items:center;font-family:Fredoka;font-size:20px;margin:14px 0;flex-wrap:wrap}
+.dots svg{width:40px;height:40px}.dots i{width:40px;height:40px;border-radius:50%;display:inline-block}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:min(100%,330px);margin:16px auto;background:#8a5a3c;padding:8px;border-radius:12px}
+.tiles button{aspect-ratio:1;padding:0;border:0;cursor:pointer;background:#0b1630;display:block}
+.tiles svg{width:100%;height:100%;display:block}
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.mem button{aspect-ratio:3/4;border:0;border-radius:14px;cursor:pointer;background:var(--or);box-shadow:0 4px 0 #c9621d;display:grid;place-items:center;padding:6px;transition:transform .25s}
+.mem button.up{background:#f3f7fa;box-shadow:0 4px 0 #cfd8de;transform:rotateY(180deg)}
+.mem button.up svg{transform:rotateY(180deg)}
+.mem button.done{background:#d7f7ec;box-shadow:0 4px 0 #06d6a0}
+.mem svg{width:70%;height:auto}
+.mem b{color:#fff;font-family:Fredoka;font-size:28px}
+.map{display:grid;grid-template-columns:28px repeat(5,minmax(0,1fr));gap:4px;margin:16px auto;width:min(100%,380px);font-family:Fredoka;font-weight:600}
+.map span{display:grid;place-items:center}
+.map button{aspect-ratio:1;border:0;border-radius:10px;background:#1d2740;cursor:pointer;padding:4px;display:grid;place-items:center}
+.map button:hover{background:#2c3a5c}
+.map svg{width:80%;height:80%}
+.letters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+.letters span{width:46px;height:52px;border-radius:12px;background:var(--gr);color:#fff;display:grid;place-items:center;font-family:Fredoka;font-size:28px;font-weight:700}
+.shake{animation:sh .4s}
+@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;background:#fff;border-radius:32px;padding:clamp(20px,4vw,44px);box-shadow:0 12px 0 #e0b98a}
+.hero p{font-size:18px}
+.hero svg{width:100%;height:auto}
+.end{text-align:center;background:#fff;border-radius:32px;padding:clamp(24px,5vw,48px);box-shadow:0 12px 0 #e0b98a;max-width:640px;margin:4vh auto}
+.end svg{width:200px;height:200px}
+.stats{display:flex;justify-content:center;gap:30px;margin:18px 0;flex-wrap:wrap}
+.stats b{display:block;font-family:Fredoka;font-size:34px}
+@media(max-width:700px){.hero{grid-template-columns:1fr}.nav{width:44px;height:44px}.rb{width:42px;height:42px}.dial output{width:54px;height:66px;font-size:34px}.slot{width:54px;height:54px}}
+@media(max-height:500px) and (orientation:landscape){
+ #v-game{display:flex;gap:10px;align-items:center;justify-content:center;padding:8px;max-width:none}
+ .stage{width:min(calc((100svh - 20px)*5/3),calc(100% - 80px));margin:0;border-width:3px;border-radius:18px;box-shadow:0 6px 0 #e0b98a}
+ .bar{flex-direction:column;margin:0;gap:8px}.inv{flex-direction:column;gap:6px}.inv .lab{display:none}
+ .slot{width:48px;height:48px}.slot svg{width:34px;height:34px}.clock{font-size:15px;padding:6px 10px}
+ .rb{width:38px;height:38px}.rb svg{width:22px;height:22px}.chip{font-size:13px;padding:4px 12px;top:8px;left:8px}.tools{top:8px;right:8px}
+ .nav{width:40px;height:40px}.toast{font-size:13px;padding:8px 12px;bottom:8px}
+ .pop{padding:16px}.bigN{font-size:64px}.dial output{height:56px}
+}
+@media(prefers-reduced-motion:reduce){.mk{animation:none}.nav,.pop,.shake{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="st" viewBox="0 0 40 40"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#ffd23f" stroke="#c9a21d" stroke-width="2"/></symbol>
+ <symbol id="mn" viewBox="0 0 40 40"><path d="M26 4a16 16 0 1 0 10 26A13 13 0 0 1 26 4z" fill="#b9cad3" stroke="#7d8fa0" stroke-width="2"/></symbol>
+ <symbol id="pl" viewBox="0 0 40 40"><ellipse cx="20" cy="21" rx="19" ry="6" fill="none" stroke="#ff8a3d" stroke-width="3"/><circle cx="20" cy="20" r="11" fill="#ef476f"/><path d="M2 21a19 6 0 0 0 36 0" fill="none" stroke="#ff8a3d" stroke-width="3"/></symbol>
+ <symbol id="card" viewBox="0 0 44 44"><rect x="4" y="9" width="36" height="26" rx="5" fill="#3a86ff"/><rect x="4" y="15" width="36" height="5" fill="#1d2740"/><rect x="9" y="25" width="12" height="5" rx="2" fill="#ffd23f"/></symbol>
+ <symbol id="cell" viewBox="0 0 44 44"><rect x="10" y="9" width="24" height="32" rx="5" fill="#06d6a0" stroke="#047a5c" stroke-width="2"/><rect x="17" y="4" width="10" height="6" rx="2" fill="#047a5c"/><path d="M24 15l-6 10h5l-3 9 8-12h-5z" fill="#fff"/></symbol>
+ <symbol id="er" viewBox="0 0 40 40"><circle cx="20" cy="20" r="15" fill="#3a86ff"/><path d="M10 15q6-5 11 0t9 3M12 27q6 3 10-2" stroke="#06d6a0" stroke-width="4" fill="none" stroke-linecap="round"/></symbol>
+ <symbol id="sun" viewBox="0 0 40 40"><g stroke="#ff8a3d" stroke-width="3" stroke-linecap="round"><path d="M20 2v6M20 32v6M2 20h6M32 20h6M7 7l4 4M29 29l4 4M7 33l4-4M29 11l4-4"/></g><circle cx="20" cy="20" r="10" fill="#ffd23f"/></symbol>
+ <symbol id="food" viewBox="0 0 44 44"><path d="M10 14h24l-3 26H13z" fill="#ff8a3d" stroke="#c9621d" stroke-width="2"/><path d="M14 14q0-8 8-8t8 8" fill="none" stroke="#c9621d" stroke-width="3"/><circle cx="22" cy="27" r="6" fill="#06d6a0"/><path d="M22 21v12M16 27h12" stroke="#047a5c" stroke-width="2"/></symbol>
+ <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070d22"/><stop offset="1" stop-color="#3d63b0"/></linearGradient><linearGradient id="gnd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3eaee"/><stop offset="1" stop-color="#6f8293"/></linearGradient><g id="picG">
+  <rect width="300" height="240" fill="url(#sky)"/>
+  <g fill="#fff"><circle cx="30" cy="30" r="2"/><circle cx="90" cy="160" r="2"/><circle cx="270" cy="150" r="2"/><circle cx="200" cy="25" r="2"/><circle cx="40" cy="150" r="2"/></g>
+  <circle cx="245" cy="60" r="28" fill="#3a86ff"/><path d="M228 52q10-8 18 0t14 4" stroke="#06d6a0" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <text x="150" y="128" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="56" fill="#ffd23f">MCMLXIX</text>
+  <path d="M0 215q75-25 150-8t150-6v99H0z" fill="url(#gnd)"/>
+  <ellipse cx="60" cy="255" rx="26" ry="8" fill="#94a7b3"/><ellipse cx="230" cy="270" rx="34" ry="9" fill="#94a7b3"/>
+  <path d="M190 225V150" stroke="#e9eef2" stroke-width="5"/><path d="M192 150h50v30h-50z" fill="#ff8a3d"/>
+  <rect x="112" y="172" width="38" height="46" rx="12" fill="#fff"/><circle cx="131" cy="160" r="19" fill="#fff"/><rect x="121" y="152" width="22" height="13" rx="6" fill="#ffd23f"/>
+  <rect x="114" y="216" width="13" height="20" rx="4" fill="#fff"/><rect x="136" y="216" width="13" height="20" rx="4" fill="#fff"/>
+ </g></defs>
+ <symbol id="bulb" viewBox="0 0 26 26"><path d="M13 3a7 7 0 0 0-4 12.7V18h8v-2.3A7 7 0 0 0 13 3z" fill="#ffd23f" stroke="#1d2740" stroke-width="2"/><path d="M10 21h6" stroke="#1d2740" stroke-width="2" stroke-linecap="round"/></symbol>
+ <symbol id="eye" viewBox="0 0 26 26"><path d="M2 13s4-7 11-7 11 7 11 7-4 7-11 7S2 13 2 13z" fill="none" stroke="#1d2740" stroke-width="2"/><circle cx="13" cy="13" r="3.5" fill="#1d2740"/></symbol>
+ <symbol id="arr" viewBox="0 0 28 28"><path d="M10 5l9 9-9 9" fill="none" stroke="#1d2740" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<main>
+<section id="v-intro" class="wrap">
+ <p style="margin:0 0 12px"><a href="../../index.html" style="color:#1d2740;font-weight:700">← Grįžti</a></p>
+ <div class="hero">
+  <div>
+   <h1>Paslaptis stotyje Aurora</h1>
+   <p>Pabudote kosminės stoties kajutėje. Visa įgula jau išskrido namo, o jūs... pramigote! Stotis netrukus užsidarys žiemos miegui.</p>
+   <p>Apžiūrėkite kambarius, spauskite daiktus, ieškokite užuominų ir atrakinkite spynas. Paskutinis žingsnis – paleisti gelbėjimo kapsulę.</p>
+   <p style="color:#6b7590;font-size:15px">Patarimas: jei užstrigote, spauskite lemputę. Akis parodo visus daiktus, kuriuos galima spausti.</p>
+   <button class="btn" id="startB" type="button" style="margin-top:12px">Pradėti nuotykį</button>
+  </div>
+  <svg viewBox="0 0 300 300" aria-hidden="true">
+   <circle cx="150" cy="150" r="140" fill="#1d2740"/>
+   <g fill="#fff"><circle cx="70" cy="80" r="3"/><circle cx="230" cy="60" r="2"/><circle cx="250" cy="200" r="3"/><circle cx="60" cy="210" r="2"/><circle cx="180" cy="40" r="2"/></g>
+   <circle cx="235" cy="235" r="50" fill="#3a86ff"/><path d="M200 220q20-20 35 0t30 10" fill="#06d6a0"/>
+   <g transform="rotate(35 150 150)"><path d="M150 40c30 30 34 90 24 140h-48c-10-50-6-110 24-140z" fill="#fff"/><circle cx="150" cy="110" r="18" fill="#3a86ff" stroke="#1d2740" stroke-width="5"/><path d="M126 160l-24 34 30-6zM174 160l24 34-30-6z" fill="#ef476f"/><path d="M134 182h32l-6 22h-20z" fill="#ff8a3d"/><path d="M140 204h20l-10 30z" fill="#ffd23f"/></g>
+  </svg>
+ </div>
+</section>
+
+<section id="v-game" class="wrap" hidden>
+ <div class="stage" id="stage">
+  <div class="pan" id="pan"><svg id="scene" viewBox="0 0 1000 600" role="img"></svg></div>
+  <div class="chip" id="chip"></div>
+  <div class="tools">
+   <button class="rb" id="hsB" type="button" aria-pressed="false" title="Rodyti aktyvius daiktus" aria-label="Rodyti aktyvius daiktus"><svg><use href="#eye"/></svg></button>
+   <button class="rb" id="hintB" type="button" title="Užuomina" aria-label="Užuomina"><svg><use href="#bulb"/></svg></button>
+  </div>
+  <button class="nav l" id="navL" type="button" aria-label="Atgal"><svg style="transform:scaleX(-1)"><use href="#arr"/></svg></button>
+  <button class="nav r" id="navR" type="button" aria-label="Pirmyn"><svg><use href="#arr"/></svg></button>
+  <div class="toast" id="toast" aria-live="polite"></div>
+ </div>
+ <div class="bar">
+  <div class="inv"><span class="lab">Krepšelis</span><div class="inv" id="slots"></div></div>
+  <div class="clock" id="clock">0:00</div>
+ </div>
+</section>
+
+<section id="v-win" class="wrap" hidden>
+ <div class="end">
+  <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#1d2740"/><g transform="rotate(30 100 100)"><path d="M100 30c22 22 25 64 18 98H82c-7-34-4-76 18-98z" fill="#fff"/><circle cx="100" cy="80" r="13" fill="#3a86ff" stroke="#1d2740" stroke-width="4"/><path d="M84 112l-18 24 22-4zM116 112l18 24-22-4z" fill="#ef476f"/><path d="M88 128h24l-12 40z" fill="#ff8a3d"/></g></svg>
+  <h1>Kapsulė paleista!</h1>
+  <p style="font-size:19px">Jūs pabėgote iš stoties Aurora ir skrendate namo. Šaunuoliai!</p>
+  <div class="stats"><div><b id="wTime">–</b>laikas</div><div><b id="wHints">–</b>užuominos</div></div>
+  <button class="btn" type="button" id="againB">Žaisti dar kartą</button>
+ </div>
+</section>
+
+<div class="modal" id="modal" hidden><div class="pop" id="pop" role="dialog" aria-modal="true"></div></div>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const S={sc:0,card:false,cardUsed:false,drawer:false,cell:false,box:false,powered:false,food:false,fed:false,course:false,rot:[1,3,2,1,1,2,3,2,1,3,1,2,2,1,3,1],picDone:false,hints:0,hl:[0,0,0],t0:0,timer:null};
+const tile=(i,r)=>`<g transform="rotate(${r*90} 37.5 37.5)"><svg width="75" height="75" viewBox="${(i%4)*75} ${Math.floor(i/4)*75} 75 75"><use href="#picG"/></svg></g>`;
+const ITEMS=[['card','Raktų kortelė'],['food','Kosminė trąša'],['cell','Kuro elementas']];
+let actx=null;
+function tone(f,d,t){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.type=t||'sine';o.frequency.value=f;g.gain.setValueAtTime(.12,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+d)}catch(e){}}
+const yay=()=>{tone(523,.15);setTimeout(()=>tone(659,.15),120);setTimeout(()=>tone(784,.3),240)};
+const nope=()=>tone(150,.3,'square');
+const pop=()=>tone(700,.06);
+
+/* ---------- scenes ---------- */
+const ROOM1=()=>`
+<rect width="1000" height="600" fill="#2a6f7a"/><rect width="1000" height="40" fill="#23606a"/>
+<path d="M250 40v420M750 40v420" stroke="#256570" stroke-width="6"/>
+<rect y="460" width="1000" height="140" fill="#1b4a52"/><path d="M0 500h1000M0 545h1000" stroke="#173f47" stroke-width="4"/>
+<g class="hs" data-h="window" tabindex="0" role="button" aria-label="Iliuminatorius">
+ <circle cx="430" cy="190" r="100" fill="#c9d6dc"/><circle cx="430" cy="190" r="82" fill="#0b1630"/>
+ <g fill="#fff"><circle cx="390" cy="140" r="3"/><circle cx="470" cy="130" r="2"/><circle cx="380" cy="230" r="2"/><circle cx="420" cy="170" r="2"/></g>
+ <circle cx="465" cy="220" r="34" fill="#3a86ff"/><path d="M440 205q14-12 26 0t24 6M445 235q12 6 20-2" stroke="#06d6a0" stroke-width="8" fill="none" stroke-linecap="round"/>
+ ${[0,45,90,135,180,225,270,315].map(a=>`<circle cx="${430+91*Math.cos(a*Math.PI/180)}" cy="${190+91*Math.sin(a*Math.PI/180)}" r="5" fill="#7d8fa0"/>`).join('')}
+</g>
+<rect x="60" y="200" width="260" height="12" rx="4" fill="#8a5a3c"/>
+<g class="hs" data-h="pbook" tabindex="0" role="button" aria-label="Violetinė knyga"><rect x="80" y="130" width="30" height="70" rx="3" fill="#9b5de5"/></g><g class="hs" data-h="gbook" tabindex="0" role="button" aria-label="Žalia knyga"><rect x="112" y="142" width="24" height="58" rx="3" fill="#06d6a0"/></g>
+<g class="hs" data-h="book" tabindex="0" role="button" aria-label="Mėlyna knyga"><rect x="140" y="120" width="34" height="80" rx="3" fill="#3a86ff"/><rect x="146" y="135" width="22" height="6" fill="#fff8"/></g>
+<rect x="190" y="150" width="26" height="50" rx="3" fill="#a0785a" transform="rotate(12 203 175)"/>
+<path d="M260 200h40l-6-28h-28z" fill="#ff8a3d"/><path d="M280 172q-18-30 0-46q18 16 0 46" fill="#06d6a0"/>
+<g class="hs" data-h="frame" tabindex="0" role="button" aria-label="Sumaišytas paveikslas">
+ <rect x="558" y="48" width="204" height="204" rx="8" fill="#8a5a3c"/>
+ ${S.rot.map((r,i)=>`<g transform="translate(${570+(i%4)*45} ${60+Math.floor(i/4)*45}) scale(.6)">${tile(i,r)}</g>`).join('')}
+</g>
+<g class="hs" data-h="bed" tabindex="0" role="button" aria-label="Lova">
+ <rect x="40" y="380" width="300" height="80" rx="12" fill="#5b6b85"/><rect x="50" y="360" width="280" height="30" rx="10" fill="#e9eef2"/>
+ <rect x="130" y="352" width="200" height="44" rx="12" fill="#ff8a3d"/><rect x="60" y="338" width="70" height="30" rx="14" fill="#fff"/>
+ <rect x="54" y="456" width="16" height="20" fill="#3e4a60"/><rect x="310" y="456" width="16" height="20" fill="#3e4a60"/>
+</g>
+<g class="hs" data-h="note" tabindex="0" role="button" aria-label="Raštelis ant sienos"><g transform="rotate(-6 375 345)"><rect x="330" y="310" width="90" height="72" rx="3" fill="#fff4b8"/><path d="M342 335h66M342 350h56M342 365h46" stroke="#c9b56a" stroke-width="4"/><circle cx="375" cy="316" r="6" fill="#06d6a0"/></g></g>
+<rect x="560" y="350" width="240" height="16" rx="4" fill="#8a5a3c"/><rect x="580" y="366" width="200" height="94" fill="#a0785a"/>
+<g class="hs" data-h="drawer" tabindex="0" role="button" aria-label="Užrakintas stalčius">
+ <rect x="600" y="380" width="160" height="54" rx="6" fill="${S.drawer?'#5e3d28':'#8a5a3c'}" stroke="#5e3d28" stroke-width="3"/>
+ ${S.drawer?'':`<rect x="660" y="402" width="40" height="8" rx="4" fill="#ffd9a6"/><rect x="726" y="398" width="20" height="18" rx="3" fill="#7d8fa0"/><path d="M730 398v-6a6 6 0 0 1 12 0v6" stroke="#7d8fa0" stroke-width="3" fill="none"/>`}
+</g>
+<path d="M600 350v-60l26-20" stroke="#3e4a60" stroke-width="6" fill="none"/><path d="M610 262l40 14-14 22z" fill="#ffd9a6"/>
+<g class="hs" data-h="mug" tabindex="0" role="button" aria-label="Raudonas puodelis"><rect x="720" y="310" width="36" height="40" rx="6" fill="#ef476f"/><path d="M756 318a10 10 0 0 1 0 22" stroke="#ef476f" stroke-width="6" fill="none"/><path d="M728 300q4-10 0-18M742 300q4-10 0-18" stroke="#fff8" stroke-width="3" fill="none"/></g>
+<g class="hs" data-h="ball" tabindex="0" role="button" aria-label="Geltonas kamuolys"><circle cx="530" cy="500" r="32" fill="#ffd23f"/><path d="M502 487q28 18 56 0M505 517q25-14 50 0" stroke="#e0a800" stroke-width="5" fill="none"/></g>
+<g class="hs" data-h="door" tabindex="0" role="button" aria-label="Durys">
+ <rect x="840" y="110" width="140" height="350" rx="18" fill="#9fb3bf"/><rect x="856" y="126" width="108" height="334" rx="12" fill="${S.cardUsed?'#1b4a52':'#b9cad3'}"/>
+ ${S.cardUsed?'':`<circle cx="910" cy="200" r="24" fill="#0b1630"/><path d="M910 130v330" stroke="#9fb3bf" stroke-width="4"/>`}
+</g>
+<rect x="808" y="262" width="22" height="40" rx="5" fill="#263238"/><circle cx="819" cy="274" r="5" fill="${S.cardUsed?'#06d6a0':'#ff8a3d'}"/>`;
+
+const ROOM2=()=>`
+<rect width="1000" height="600" fill="#d6ece6"/><rect width="1000" height="40" fill="#bcdcd4"/>
+<rect y="470" width="1000" height="130" fill="#8fb8b0"/><path d="M0 520h1000" stroke="#7aa6a0" stroke-width="4"/>
+<g class="hs" data-h="cab" tabindex="0" role="button" aria-label="Pavyzdžių spintelė">
+ <rect x="50" y="70" width="190" height="150" rx="10" fill="#5b6b85"/><rect x="62" y="82" width="166" height="126" rx="6" fill="${S.food?'#2b3445':'#bfe3f0'}" opacity=".9"/>
+ <path d="M62 145h166" stroke="#5b6b85" stroke-width="5"/>
+ ${S.food||S.fed?'':`<rect x="80" y="110" width="24" height="32" rx="5" fill="#ff8a3d"/>`}<rect x="120" y="104" width="20" height="38" rx="5" fill="#9b5de5"/><rect x="160" y="160" width="26" height="40" rx="5" fill="#06d6a0"/>
+ <g transform="translate(196 92)">${[0,1,2,3].map(i=>`<rect x="${(i%2)*14}" y="${Math.floor(i/2)*18}" width="11" height="15" rx="2" fill="#ff8a3d"/>`).join('')}</g>
+ <text x="145" y="240" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="16" fill="#3e4a60">PAVYZDŽIAI</text>
+</g>
+<g class="hs" data-h="board" tabindex="0" role="button" aria-label="Lenta su lygtimis">
+ <rect x="300" y="60" width="400" height="250" rx="10" fill="#fff" stroke="#5b6b85" stroke-width="10"/>
+ <g font-family="Fredoka" font-weight="600" font-size="34" fill="#1d2740">
+  <use href="#st" x="330" y="80" width="40" height="40"/><text x="374" y="112">+</text><use href="#st" x="396" y="80" width="40" height="40"/><text x="440" y="112">+</text><use href="#mn" x="462" y="80" width="40" height="40"/><text x="510" y="112">= 14</text>
+  <use href="#st" x="330" y="145" width="40" height="40"/><text x="374" y="177">×</text><use href="#mn" x="396" y="145" width="40" height="40"/><text x="444" y="177">= 20</text>
+  <use href="#pl" x="330" y="210" width="40" height="40"/><text x="374" y="242">+</text><use href="#mn" x="396" y="210" width="40" height="40"/><text x="440" y="242">−</text><use href="#st" x="462" y="210" width="40" height="40"/><text x="510" y="242">= 6</text>
+ </g>
+ <rect x="560" y="300" width="80" height="10" fill="#5b6b85"/>
+</g>
+<rect x="40" y="400" width="920" height="18" rx="4" fill="#5b6b85"/><rect x="70" y="418" width="16" height="80" fill="#3e4a60"/><rect x="914" y="418" width="16" height="80" fill="#3e4a60"/>
+<g class="hs" data-h="micro" tabindex="0" role="button" aria-label="Mikroskopas"><rect x="110" y="380" width="90" height="20" rx="5" fill="#3a4a66"/><path d="M170 380v-60q0-20-20-30" stroke="#3a4a66" stroke-width="14" fill="none" stroke-linecap="round"/><rect x="130" y="270" width="22" height="60" rx="5" fill="#5b6b85" transform="rotate(-20 141 300)"/><rect x="120" y="345" width="50" height="8" fill="#3a4a66"/></g>
+<g class="hs" data-h="flasks" tabindex="0" role="button" aria-label="Kolbos">
+ <path d="M300 400l20-50v-30h20v30l20 50z" fill="#e9f6f3" stroke="#5b6b85" stroke-width="3"/><path d="M306 398l12-30h24l12 30z" fill="#06d6a0"/>
+ <path d="M385 400l15-40v-40h16v40l15 40z" fill="#e9f6f3" stroke="#5b6b85" stroke-width="3"/><path d="M390 398l10-26h16l10 26z" fill="#9b5de5"/>
+ <circle cx="490" cy="370" r="28" fill="#e9f6f3" stroke="#5b6b85" stroke-width="3"/><path d="M466 378a28 28 0 0 0 48 0z" fill="#ff8a3d"/><rect x="482" y="320" width="16" height="24" fill="#e9f6f3" stroke="#5b6b85" stroke-width="3"/>
+</g>
+<g class="hs" data-h="box" tabindex="0" role="button" aria-label="Seifas">
+ <rect x="600" y="300" width="160" height="100" rx="12" fill="#5b6b85"/>
+ ${S.box?`<rect x="612" y="312" width="136" height="76" rx="6" fill="#2b3445"/><path d="M612 312l-40 10v76l40-10z" fill="#7d8fa0"/>`:`<rect x="612" y="312" width="136" height="76" rx="6" fill="#6f7f99"/><circle cx="680" cy="350" r="24" fill="#2b3445"/><circle cx="680" cy="350" r="6" fill="#ffd23f"/><path d="M680 328v8M680 364v8M658 350h8M694 350h8" stroke="#ffd23f" stroke-width="3"/><rect x="722" y="340" width="12" height="22" rx="4" fill="#ffd23f"/>`}
+</g>
+${S.fed?'':`<path d="M860 360q-60-10-110 0t-150 20M860 370q-80 30-140 10t-110-50M640 300q20 40 60 70" stroke="#06d6a0" stroke-width="10" fill="none" stroke-linecap="round" pointer-events="none"/><circle cx="700" cy="372" r="8" fill="#ef476f" pointer-events="none"/>`}
+<g class="hs" data-h="plant" tabindex="0" role="button" aria-label="Keistas augalas"><rect x="815" y="225" width="120" height="180" fill="transparent"/><path d="M820 400l8-60h64l8 60z" fill="#ff8a3d"/><path d="M860 340q-40-50-10-100M860 340q30-40 60-50M860 340q-10-60 20-90" stroke="#06d6a0" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="880" cy="250" r="16" fill="#fff"/><circle cx="884" cy="252" r="7" fill="#1d2740"/></g>`;
+
+const ROOM3=()=>`
+<rect width="1000" height="600" fill="#1d2740"/>
+<g class="hs" data-h="space" tabindex="0" role="button" aria-label="Kosmosas pro langą">
+ <path d="M80 40h840l-60 260H140z" fill="#070b1c" stroke="#9fb3bf" stroke-width="14" stroke-linejoin="round"/>
+ <g fill="#fff"><circle cx="200" cy="90" r="3"/><circle cx="320" cy="200" r="2"/><circle cx="450" cy="80" r="3"/><circle cx="560" cy="240" r="2"/><circle cx="820" cy="90" r="2"/><circle cx="260" cy="250" r="2"/><circle cx="600" cy="110" r="2"/></g>
+ <ellipse cx="700" cy="160" rx="80" ry="18" fill="none" stroke="#ffd23f" stroke-width="6"/><circle cx="700" cy="160" r="46" fill="#ff8a3d"/><path d="M620 160a80 18 0 0 0 160 0" fill="none" stroke="#ffd23f" stroke-width="6"/>
+ <circle cx="330" cy="130" r="22" fill="#b9cad3"/>
+ <text x="500" y="280" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="20" fill="${S.course?'#06d6a0':'#ff8a3d'}">${S.course?'KURSAS: ŽEMĖ ✓':'KURSAS NENUSTATYTAS'}</text>
+</g>
+
+<path d="M0 600h1000V380l-140-60H140L0 380z" fill="#4a5875"/><path d="M140 320h720" stroke="#6f7f99" stroke-width="8"/>
+${['#ef476f','#ffd23f','#06d6a0','#3a86ff','#ffd23f'].map((c,i)=>`<circle cx="${380+i*60}" cy="520" r="12" fill="${S.powered?c:'#2b3445'}"/>`).join('')}
+<g class="hs" data-h="slot" tabindex="0" role="button" aria-label="Energijos lizdas">
+ <rect x="160" y="390" width="140" height="90" rx="12" fill="#2b3445"/><rect x="200" y="410" width="60" height="50" rx="6" fill="#0b0f1c"/>
+ ${S.powered?`<use href="#cell" x="208" y="413" width="44" height="44"/>`:`<path d="M215 435h30" stroke="#ff8a3d" stroke-width="4" stroke-dasharray="6 5"/>`}
+</g>
+<g class="hs" data-h="screen" tabindex="0" role="button" aria-label="Ekranas">
+ <rect x="380" y="350" width="240" height="130" rx="12" fill="${S.powered?'#0f3b3a':'#0b0f1c'}" stroke="#2b3445" stroke-width="8"/>
+ ${S.powered?`<text x="500" y="410" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="34" fill="#06d6a0">ŽINUTĖ</text><text x="500" y="448" text-anchor="middle" font-family="Fredoka" font-size="20" fill="#06d6a0">spausk mane</text>`:''}
+</g>
+<g class="hs" data-h="launch" tabindex="0" role="button" aria-label="Paleidimo mygtukas">
+ <circle cx="800" cy="435" r="58" fill="#2b3445"/><circle cx="800" cy="435" r="42" fill="${S.powered?'#ef476f':'#6b3a4a'}"/>
+ <text x="800" y="444" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="24" fill="#fff">START</text>
+</g>
+<g class="hs" data-h="list" tabindex="0" role="button" aria-label="Kontrolinis sąrašas"><g transform="rotate(6 930 440)"><rect x="872" y="350" width="116" height="150" rx="8" fill="#ffd23f"/><rect x="884" y="368" width="92" height="122" rx="3" fill="#fff"/><rect x="908" y="340" width="44" height="20" rx="5" fill="#7d8fa0"/><text x="930" y="395" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="16" fill="#1d2740">SĄRAŠAS</text><path d="M896 415h68M896 437h68M896 459h52" stroke="#9fb3bf" stroke-width="5"/></g></g>`;
+
+const ROOMS=[
+ {name:'Kajutė',draw:ROOM1,
+  hints:['Raštelis ant sienos – mįslė apie spalvas: pomidoras, dangus, saulė. Kitų spalvų daiktai meluoja.','Išspręsk pavyzdžius: raudonas puodelis 4 × 4 − 9 = 7, mėlyna knyga 36 : 9 − 2 = 2, geltonas kamuolys (20 − 5) : 3 = 5 → 725.','Paveikslą virš stalo galima sutvarkyti: spausk dalis, kad pasisuktų. Raidės paveiksle – romėniški skaitmenys.','M = 1000, CM = 900, LX = 60, IX = 9. Durų kodas 1969.']},
+ {name:'Laboratorija',draw:ROOM2,
+  hints:['Augalas apsivijo seifą. Jis alkanas – maisto ieškok pavyzdžių spintelėje.','Spintelė atsidaro, kai atminties žaidime surandi visas 8 poras.','Iš 2 lygties: žvaigždė × mėnulis = 20. Išbandyk, kurie skaičiai tinka ir 1 lygčiai.','Žvaigždė 5, mėnulis 4, planeta 7. Seifo kodas 547.']},
+ {name:'Valdymo kabina',draw:ROOM3,
+  hints:['Pultui reikia energijos. Kuro elementą rasi laboratorijos seife – įstatyk jį į lizdą.','Geltonas kontrolinis sąrašas – dešinėje pulto pusėje. Žvaigždėlapis atsidaro paspaudus langą.','Mėnulis – D stulpelyje. Ten yra trys mėlynos planetos: D2, D4, D5. Kurios eilutėje nėra planetos su žiedu?','Žemė – D4. Mįslės atsakymas – RAKETA (raidės S ir O nereikalingos).']}
+];
+
+/* ---------- object actions ---------- */
+const ACT={
+ window:()=>say('Pro iliuminatorių matosi Žemė. Atrodo tokia maža... Laikas grįžti namo!'),
+ bed:()=>say('Po pagalve – tik kosminės kojinės. Ne tai, ko ieškai.'),
+ book:()=>open(`<h2>Mėlyna knyga</h2><p>„Žvaigždžių atlasas“. Paraštėje kažkas užrašė:</p><div class="bigN" style="color:var(--bl);font-size:64px">36 : 9 − 2</div>`),
+ pbook:()=>open(`<h2>Violetinė knyga</h2><p>„Kosminiai receptai“. Ant viršelio flomasteriu:</p><div class="bigN" style="color:#9b5de5;font-size:64px">3 × 3 − 1</div>`),
+ gbook:()=>open(`<h2>Žalia knyga</h2><p>„Augalai be gravitacijos“. Ant nugarėlės:</p><div class="bigN" style="color:#06a37a;font-size:64px">12 : 4 + 1</div>`),
+ mug:()=>open(`<h2>Raudonas puodelis</h2><p>Apvertei puodelį. Ant dugno užrašyta:</p><div class="bigN" style="color:var(--re);font-size:64px">4 × 4 − 9</div>`),
+ ball:()=>open(`<h2>Geltonas kamuolys</h2><p>Ant kamuolio flomasteriu parašyta:</p><div class="bigN" style="color:#e0a800;font-size:64px">(20 − 5) : 3</div>`),
+ note:()=>open(`<h2>Raštelis</h2><p>„Stalčiaus kodas paslėptas daiktuose, bet ne visuose. Išspręsk ir dėliok tokia tvarka:</p><ol style="font-size:18px"><li>Spalva, kaip prinokęs pomidoras.</li><li>Spalva, kaip giedras dangus.</li><li>Spalva, kaip saulė vaikų piešiniuose.</li></ol><p>Atsargiai – kiti daiktai meluoja!“</p><p style="text-align:right">– Kapitonė Rūta</p>`),
+ drawer:()=>S.drawer?say('Stalčius jau tuščias.'):lock(3,'725','Užrakintas stalčius','Įvesk trijų skaitmenų kodą.',()=>{S.drawer=true;S.card=true;reward('card','Raktų kortelė','Stalčiuje gulėjo raktų kortelė! Ji tiks durims.')}),
+ door:()=>{if(S.cardUsed)return go(1);if(!S.card)return say('Durys užrakintos. Šalia – kortelių skaitytuvas. Reikia raktų kortelės.');
+  lock(4,'1969','Durų kodas','Kortelė priimta! Dabar reikia keturženklio kodo. Virš klaviatūros užrašyta: „Metai, kai žmogus pirmą kartą žengė Mėnuliu. Senovės romėnai juos užrašytų taip, kaip paveiksle.“',()=>{S.cardUsed=true;S.card=false;render();say('Durys atsidarė!');setTimeout(()=>go(1),1300)})},
+ frame:()=>{if(S.picDone)return open(`<h2>Paveikslas</h2><div class="tiles">${S.rot.map((r,i)=>`<button type="button" disabled><svg viewBox="0 0 75 75">${tile(i,0)}</svg></button>`).join('')}</div><p class="center">Astronautas Mėnulyje ir paslaptingos raidės <b>MCMLXIX</b>.</p>`);
+  open(`<h2>Sumaišytas paveikslas</h2><p>Kažkas pasuko paveikslo dalis. Spausk dalį, kad ji pasisuktų.</p><div class="tiles" id="tl"></div>`,p=>{const tl=p.querySelector('#tl');
+   const draw=()=>{tl.innerHTML=S.rot.map((r,i)=>`<button type="button" data-t="${i}" aria-label="Dalis ${i+1}"><svg viewBox="0 0 75 75">${tile(i,r)}</svg></button>`).join('');
+    tl.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.t;S.rot[i]=(S.rot[i]+1)%4;tone(420,.05);draw();tl.querySelector(`[data-t="${i}"]`).focus();
+     if(S.rot.every(x=>x===0)){S.picDone=true;yay();render();setTimeout(()=>{p.insertAdjacentHTML('beforeend','<p class="center f" style="font-size:22px;color:#06a37a">Paveikslas sudėtas! Ką reiškia šios raidės?</p>');tl.querySelectorAll('button').forEach(x=>x.disabled=true)},50)}}))};draw()})},
+ cab:()=>{if(S.food||S.fed)return say('Spintelė atidaryta. Daugiau nieko naudingo.');
+  const k=['sun','mn','er','pl','st','card','cell','food'].flatMap(x=>[x,x]).sort(()=>Math.random()-.5);let first=null,busy=false,found=0;
+  open(`<h2>Pavyzdžių spintelė</h2><p>Spintelė atsidarys, kai surasi visas poras. Atversk po dvi korteles. Įsimink, kas kur slepiasi!</p><div class="mem" id="mm">${k.map((c,i)=>`<button type="button" data-i="${i}" aria-label="Kortelė ${i+1}"><b>?</b></button>`).join('')}</div>`,p=>{
+   p.querySelectorAll('#mm button').forEach(b=>b.addEventListener('click',()=>{if(busy||b.classList.contains('up'))return;const i=+b.dataset.i;b.classList.add('up');b.innerHTML=sy(k[i]);tone(600,.05);
+    if(first===null){first=b;return}const a=first;first=null;
+    if(k[+a.dataset.i]===k[i]){a.classList.add('done');b.classList.add('done');found++;tone(880,.1);if(found===8)setTimeout(()=>{close();yay();S.food=true;reward('food','Kosminė trąša','Spintelėje radai maišelį kosminės trąšos. Kas čia galėtų būti alkanas?')},600)}
+    else{busy=true;setTimeout(()=>{[a,b].forEach(x=>{x.classList.remove('up');x.innerHTML='<b>?</b>'});busy=false},850)}}))})},
+ board:()=>open(`<h2>Lenta</h2><p>Kažkas sprendė galvosūkį ir nebaigė:</p><div class="eq">
+  <div>${sy('st')}+${sy('st')}+${sy('mn')}= 14</div><div>${sy('st')}×${sy('mn')}= 20</div><div>${sy('pl')}+${sy('mn')}−${sy('st')}= 6</div>
+  <div style="background:#ffe8c7">${sy('st')}${sy('mn')}${sy('pl')} = ? ? ?</div></div>`),
+ micro:()=>say('Mikroskope – kosminė bakterija. Ji tau pamojavo!'),
+ flasks:()=>say('Kolbos burbuliuoja. Gražu, bet kodo čia nėra.'),
+ plant:()=>{if(S.fed)return say('Augalas sotus ir laimingas. Jis tau mirkteli.');if(S.food){S.fed=true;S.food=false;yay();render();say('Augalas suėdė trąšą ir atitraukė šakas nuo seifo!')}else say('Ateivių augalas apsivijo seifą ir neleidžia prieiti. Atrodo labai alkanas...')},
+ box:()=>!S.fed?say('Seifą apsivijo augalo šakos. Pirma reikia augalą kažkuo nuraminti.'):S.box?say('Seifas jau tuščias.'):lock(3,'547','Seifas','Seife – trijų ratukų spyna.',()=>{S.box=true;S.cell=true;reward('cell','Kuro elementas','Seife radai kuro elementą! Kur nors jis tikrai pravers.')}),
+ space:()=>{if(S.course)return say('Kursas į Žemę jau nustatytas.');
+  const G={A1:'er',D1:'mn',E1:'pl',A2:'pl',C2:'er',D2:'er',C3:'er',E3:'pl',A4:'sun',B4:'er',D4:'er',B5:'pl',D5:'er',E5:'er'};
+  open(`<h2>Žvaigždėlapis</h2><p>Spausk langelį, kuriame yra Žemė. Kaip ją rasti, rašo kontrolinis sąrašas.</p><div class="map" id="mp"><span></span>${'ABCDE'.split('').map(c=>`<span>${c}</span>`).join('')}
+   ${[1,2,3,4,5].map(r=>`<span>${r}</span>`+'ABCDE'.split('').map(c=>`<button type="button" data-c="${c}${r}" aria-label="${c}${r}">${G[c+r]?sy(G[c+r]):''}</button>`).join('')).join('')}</div><div class="msg center" style="font-weight:700;color:var(--re)" aria-live="polite"></div>`,p=>{
+   p.querySelectorAll('#mp button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.c==='D4'){S.course=true;close();yay();render();say('Kursas į Žemę nustatytas!')}else{nope();p.querySelector('.msg').textContent=b.dataset.c+' – ne ta vieta. Perskaityk sąrašą dar kartą.';const m=p.querySelector('#mp');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake')}}))})},
+ list:()=>open(`<h2>Skrydžio kontrolinis sąrašas</h2><ol style="font-size:18px;padding-left:1.3em"><li>Įstatyti kuro elementą į energijos lizdą.</li><li>Nustatyti kursą į Žemę žvaigždėlapyje (pro langą). <b>Žemė yra tame pačiame stulpelyje kaip Mėnulis. Žemės eilutėje nėra nė vieno planetos su žiedu.</b></li><li>Įvesti paleidimo slaptažodį – jį rasi ekrane.</li></ol><div class="dots">${sy('mn')} Mėnulis ${sy('pl')} planeta su žiedu</div>`),
+ slot:()=>{if(S.powered)return say('Kuro elementas šviečia. Energijos užtenka!');if(S.cell){S.powered=true;S.cell=false;yay();render();say('Įstatei kuro elementą. Pultas atgijo!')}else say('Tuščias lizdas. Čia turėtų tilpti kažkas, kas duoda energijos.')},
+ screen:()=>S.powered?open(`<h2>Žinutė ekrane</h2><p>„Paleidimo slaptažodis – mįslės atsakymas:</p><p class="f" style="font-size:22px;text-align:center;margin:14px 0">Nosį turiu, bet neuostau.<br>Uodega mano – iš ugnies.<br>Skrendu ten, kur žvaigždės.“</p><p class="center">Raidės pabiro, bet dvi iš jų čia pateko per klaidą:</p><div class="letters">${[...'ATSEKAOR'].map(c=>`<span>${c}</span>`).join('')}</div>`):say('Ekranas tamsus. Pultui trūksta energijos.'),
+ launch:()=>!S.powered?say('Mygtukas nereaguoja. Pultui trūksta energijos.'):!S.course?say('Kursas nenustatytas! Pažiūrėk į kontrolinį sąrašą.'):wlock('RAKETA','Paleidimo spyna','Įvesk slaptažodį ir paleisk kapsulę.',win)
+};
+const sy=id=>`<svg viewBox="0 0 40 40"><use href="#${id}"/></svg>`;
+
+/* ---------- UI helpers ---------- */
+let tt;
+function say(t){const e=$('#toast');e.textContent=t;e.classList.add('on');pop();clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3600)}
+function open(html,after){const m=$('#modal'),p=$('#pop');p.innerHTML=`<button class="x" type="button" aria-label="Uždaryti">×</button>`+html;m.hidden=false;pop();
+ p.querySelector('.x').addEventListener('click',close);if(after)after(p);const f=p.querySelector('input,.dial button,.btn,.x');if(f)f.focus()}
+function close(){$('#modal').hidden=true}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)close()});
+function lock(n,ans,title,txt,ok){const v=Array(n).fill(0);
+ open(`<h2>${title}</h2><p>${txt}</p><div class="dials">${v.map((_,i)=>`<div class="dial"><button type="button" data-d="${i}" data-s="1" aria-label="Didinti">▲</button><output id="d${i}">0</output><button type="button" data-d="${i}" data-s="-1" aria-label="Mažinti">▼</button></div>`).join('')}</div><div class="center"><button class="btn" type="button" id="unl">Atrakinti</button></div>`,p=>{
+  p.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.d;v[i]=(v[i]+ +b.dataset.s+10)%10;p.querySelector('#d'+i).textContent=v[i];tone(500+v[i]*30,.04)}));
+  p.querySelector('#unl').addEventListener('click',()=>{if(v.join('')===ans){close();yay();ok()}else{nope();const d=p.querySelector('.dials');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}})})}
+function wlock(ans,title,txt,ok){open(`<h2>${title}</h2><p>${txt}</p><form id="wf"><input class="word" id="wi" maxlength="8" autocomplete="off" aria-label="Slaptažodis"><div class="center"><button class="btn">Paleisti</button></div></form>`,p=>{
+ p.querySelector('#wf').addEventListener('submit',e=>{e.preventDefault();const i=p.querySelector('#wi');if(i.value.trim().toUpperCase()===ans){close();ok()}else{nope();i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake');i.select()}})})}
+function reward(icon,name,txt){render();setTimeout(()=>open(`<h2>Radai: ${name}!</h2><div class="pic"><svg viewBox="0 0 44 44"><use href="#${icon}"/></svg></div><p class="center">${txt}</p><div class="center"><button class="btn" type="button" id="okB">Į krepšelį</button></div>`,p=>p.querySelector('#okB').addEventListener('click',close)),250)}
+
+/* ---------- game flow ---------- */
+function marks(){const svg=$('#scene');svg.querySelectorAll('.mk').forEach(m=>m.remove());if(!$('#stage').classList.contains('show'))return;
+ svg.querySelectorAll('.hs').forEach(g=>{let b;try{b=(g.dataset.h==='frame'?g.querySelector('rect'):g).getBBox()}catch(e){return}const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+  r.setAttribute('class','mk');r.setAttribute('x',b.x-8);r.setAttribute('y',b.y-8);r.setAttribute('width',b.width+16);r.setAttribute('height',b.height+16);r.setAttribute('rx',14);svg.append(r)})}
+function render(){const r=ROOMS[S.sc],svg=$('#scene');svg.innerHTML=r.draw();svg.setAttribute('aria-label',r.name);$('#chip').textContent=`${S.sc+1} / 3 · ${r.name}`;
+ svg.querySelectorAll('.hs').forEach(g=>{const f=()=>ACT[g.dataset.h]();g.addEventListener('click',f);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
+ marks();$('#navL').hidden=S.sc===0;$('#navR').hidden=!((S.sc===0&&S.cardUsed)||S.sc===1);
+ $('#slots').innerHTML=ITEMS.map(([k,n])=>`<div class="slot ${S[k]?'got':''}" title="${n}">${S[k]?sy(k):''}</div>`).join('')}
+const panMid=()=>{const p=$('#pan');p.scrollLeft=(p.scrollWidth-p.clientWidth)/2};
+const narrow=()=>{const p=$('#pan');return p.scrollWidth>p.clientWidth+4};
+function go(n){const st=$('#stage');st.classList.add('fade');tone(300,.15);setTimeout(()=>{S.sc=n;render();panMid();st.classList.remove('fade');say(['Tu kajutėje. Apsidairyk!','Laboratorija. Kažkas čia sprendė galvosūkį...','Valdymo kabina! Iki laisvės – vienas žingsnis.'][n])},300)}
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+const secs=()=>Math.floor((Date.now()-S.t0)/1000);
+function start(){const rr=Array(16).fill(0).map(()=>1+Math.floor(Math.random()*3));Object.assign(S,{sc:0,card:false,cardUsed:false,drawer:false,cell:false,box:false,powered:false,food:false,fed:false,course:false,rot:rr,picDone:false,hints:0,hl:[0,0,0],t0:Date.now()});
+ clearInterval(S.timer);S.timer=setInterval(()=>$('#clock').textContent=fmt(secs()),1000);$('#clock').textContent='0:00';
+ $('#v-intro').hidden=true;$('#v-win').hidden=true;$('#v-game').hidden=false;render();panMid();say(narrow()?'Braukite kambarį pirštu į šonus – jis platesnis už ekraną!':'Tu kajutėje. Apsidairyk ir spausk daiktus!')}
+function win(){clearInterval(S.timer);yay();setTimeout(()=>tone(1046,.5),400);$('#wTime').textContent=fmt(secs());$('#wHints').textContent=S.hints;$('#v-game').hidden=true;$('#v-win').hidden=false;window.scrollTo(0,0)}
+
+$('#startB').addEventListener('click',start);
+$('#againB').addEventListener('click',start);
+$('#navL').addEventListener('click',()=>go(S.sc-1));
+$('#navR').addEventListener('click',()=>go(S.sc+1));
+$('#hsB').addEventListener('click',()=>{const on=$('#stage').classList.toggle('show');$('#hsB').setAttribute('aria-pressed',on);marks()});
+$('#hintB').addEventListener('click',()=>{const r=ROOMS[S.sc],k=S.hl[S.sc];const n=Math.min(k,r.hints.length-1);if(k<r.hints.length){S.hl[S.sc]++;S.hints++}
+ open(`<h2>Užuomina ${n+1} iš ${r.hints.length}</h2><p style="font-size:19px">${r.hints[n]}</p>${n+1<r.hints.length?'<p style="color:#6b7590">Spausk lemputę dar kartą, jei reikia daugiau pagalbos.</p>':''}`)});
+}
+</script>
+</body>
+</html>
