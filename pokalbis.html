@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pokalbis.css">
+<title>Pokalbis su žaidimų autoriumi</title>
+</head>
+<body>
+<header><h1>Pokalbis su žaidimų autoriumi</h1><a href="index.html">Į žaidimus</a></header>
+<main>
+  <form id="enter" class="narrow">
+    <label>Pokalbio kodas<input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKLM"></label>
+    <button class="main">Atidaryti pokalbį</button>
+  </form>
+  <p id="msg" class="err" role="status"></p>
+  <section id="talk" hidden>
+    <p>Tavo kodas: <b id="mine"></b>. Išsisaugok jį, nes su juo grįši į šį pokalbį. Kas turi kodą, tas gali jį skaityti.</p>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <form id="write"><label>Žinutė<textarea id="text" maxlength="1000"></textarea></label><button class="main">Siųsti</button></form>
+    <div class="row"><button id="copy">Kopijuoti kodą</button><button id="leave">Uždaryti pokalbį</button></div>
+    <p class="s">Pokalbis skirtas mokytojams. Mokinių vardų ir kitų asmens duomenų nerašyk.</p>
+  </section>
+</main>
+<script type="module">
+import { showCode, readCode, sendMessage, watch, composer } from './pokalbis.js';
+const $ = id => document.getElementById(id), err = t => { $('msg').textContent = t; };
+const keep = { get: () => { try { return localStorage.getItem('pokalbis') || ''; } catch { return ''; } }, set: v => { try { v ? localStorage.setItem('pokalbis', v) : localStorage.removeItem('pokalbis'); } catch {} } };
+let code = '', stop = null, turn = 0;
+async function open(c) {
+  const t = ++turn;
+  stop?.(); stop = null; code = c; err('Jungiamasi');
+  try {
+    const s = await watch(c, 'mokytojas', $('chat'), state => {
+      if (t !== turn) return;
+      const ok = state === 'ok';
+      $('talk').hidden = !ok; $('enter').hidden = ok;
+      if (ok) { $('mine').textContent = showCode(c); keep.set(c); }
+      err(ok ? '' : state === 'empty' ? 'Tokio pokalbio nėra. Patikrink kodą.' : 'Pokalbio atidaryti nepavyko. Pabandyk vėliau.');
+    });
+    t === turn ? stop = s : s();
+  } catch (x) { console.error(x); err('Nepavyko prisijungti. Patikrink internetą.'); }
+}
+$('enter').onsubmit = e => { e.preventDefault(); const c = readCode($('code').value); c ? open(c) : err('Kodą sudaro 12 raidžių ir skaičių.'); };
+composer($('write'), t => sendMessage(code, 'mokytojas', t), err);
+$('copy').onclick = () => navigator.clipboard.writeText(showCode(code)).then(() => { $('copy').textContent = 'Nukopijuota'; }, () => err('Nukopijuoti nepavyko. Pažymėk kodą ranka.'));
+$('leave').onclick = () => { turn++; stop?.(); stop = null; keep.set(''); $('talk').hidden = true; $('enter').hidden = false; $('code').value = ''; };
+const saved = readCode(keep.get());
+if (saved) open(saved);
+</script>
+</body>
+</html>

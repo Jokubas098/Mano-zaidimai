@@ -43,7 +43,7 @@ nav b{font-size:20px;margin-right:auto}nav a{color:#fff;padding:10px 0;text-unde
 @media(max-width:680px){.top{grid-template-columns:minmax(0,1fr)}nav b{width:100%}}
 </style>
 <header class="hero band">
-  <nav aria-label="Pagrindinis meniu"><b>Mano žaidimai</b><a href="#klasei">Visai klasei</a><a href="#zaidimai">Nemokami žaidimai</a><a href="#kaip">Kaip pradėti</a></nav>
+  <nav aria-label="Pagrindinis meniu"><b>Mano žaidimai</b><a href="#klasei">Visai klasei</a><a href="#zaidimai">Nemokami žaidimai</a><a href="#kaip">Kaip pradėti</a><a href="pokalbis.html">Mano pokalbis</a></nav>
   <div class="top">
     <div class="say">
       <h1>Lietuviški žaidimai tavo pamokai</h1>
@@ -149,6 +149,7 @@ dialog::backdrop{background:#0a1030b3}
 dialog h2{font-size:28px;margin-bottom:16px}
 dialog label{display:block;font-weight:500;margin-bottom:14px}
 dialog input,dialog select{display:block;width:100%;min-height:46px;margin-top:4px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px Rubik,sans-serif}
+#myCode{font-size:clamp(22px,6vw,30px);font-weight:800;margin:6px 0 10px;user-select:all}
 .trap{position:absolute;left:-9999px}
 #err{color:light-dark(#b3261e,#ffb4ab);font-weight:500;min-height:1.5em;margin:8px 0}
 .row{display:flex;flex-wrap:wrap;gap:8px 16px}
@@ -159,17 +160,17 @@ dialog small{font-size:14px;color:var(--soft)}
   <form id="askForm" novalidate>
     <h2 id="askT">Noriu išbandyti su klase</h2>
     <label>Vardas<input id="fName" maxlength="80" autocomplete="name"></label>
-    <label>El. paštas arba telefonas<input id="fContact" maxlength="120"></label>
+    <label>El. paštas arba telefonas (nebūtina)<input id="fContact" maxlength="120"></label>
     <label>Žaidimas<select id="fGame"><option>Prakeiktas serveris</option><option>Serverio įsilaužimas</option><option>Paslaptis stotyje Aurora</option><option>Naujas žaidimas mano pamokai</option></select></label>
     <label>Mokykla (nebūtina)<input id="fSchool" maxlength="120" autocomplete="organization"></label>
     <label>Dalykas ir klasė (nebūtina)<input id="fClass" maxlength="120"></label>
     <label>Ar domintų mokama versija?<select id="fPay"><option value="galbūt">Galbūt</option><option value="taip">Taip</option><option value="ne">Ne</option></select></label>
     <div class="trap" aria-hidden="true"><input id="fWeb" tabindex="-1" autocomplete="off"></div>
-    <small>Kontaktus naudosiu tik atsakyti į šį prašymą. Mokinių duomenų nerašyk.</small>
+    <small>Išsiuntęs gausi kodą ir galėsi su manimi susirašinėti svetainėje. Kontaktą naudosiu tik šiam prašymui. Mokinių duomenų nerašyk.</small>
     <p id="err" role="alert"></p>
     <div class="row"><button class="btn" id="send">Siųsti prašymą</button><button class="plain" type="button" data-close>Uždaryti</button></div>
   </form>
-  <div id="done" hidden><h2>Prašymas išsiųstas</h2><p style="margin-bottom:20px">Ačiū! Atsakysiu tavo nurodytu kontaktu.</p><button class="btn" type="button" data-close>Gerai</button></div>
+  <div id="done" hidden><h2>Prašymas išsiųstas</h2><p>Tavo pokalbio kodas:</p><p id="myCode"></p><p style="margin-bottom:20px">Užsirašyk jį. Mano atsakymą rasi pokalbyje, į kurį grįši su šiuo kodu.</p><div class="row"><a class="btn" href="pokalbis.html">Atidaryti pokalbį</a><button class="plain" type="button" data-close>Uždaryti</button></div></div>
 </dialog>
 
 <script>
@@ -227,9 +228,7 @@ $('subj').onclick = e => {
 $('search').oninput = list;
 list();
 
-// --- Prašymų forma („Firebase“ projektas prisijunk, kolekcija prasymai) ---
-const FB = { apiKey: 'AIzaSyBfV5n1EVLsPKtC3U5yr8EZvT3RzhxKoyw', authDomain: 'prisijunk.firebaseapp.com', projectId: 'prisijunk', appId: '1:55655779497:web:45e0ecdf508fa5c7242db8' };
-const LIB = 'https://www.gstatic.com/firebasejs/10.12.2/';
+// --- Prašymų forma (siuntimas ir pokalbiai: pokalbis.js) ---
 const form = $('askForm');
 document.querySelectorAll('[data-ask]').forEach(b => b.onclick = () => {
   $('fGame').value = b.dataset.ask || 'Naujas žaidimas mano pamokai';
@@ -241,16 +240,13 @@ form.onsubmit = async e => {
   e.preventDefault();
   if ($('fWeb').value) return; // užpildo tik šlamšto robotai
   const v = id => $(id).value.trim();
-  if (!v('fName') || v('fContact').length < 5) { $('err').textContent = 'Įrašyk vardą ir el. paštą arba telefoną.'; return; }
+  if (!v('fName')) { $('err').textContent = 'Įrašyk vardą.'; return; }
   $('send').disabled = true; $('send').textContent = 'Siunčiama'; $('err').textContent = '';
   try {
-    const [A, F] = await Promise.all([import(LIB + 'firebase-app.js'), import(LIB + 'firebase-firestore.js')]);
-    const app = A.getApps().length ? A.getApp() : A.initializeApp(FB);
-    const save = F.addDoc(F.collection(F.getFirestore(app), 'prasymai'), {
-      vardas: v('fName'), mokykla: v('fSchool'), zaidimas: v('fGame'), klase: v('fClass'),
-      kontaktas: v('fContact'), moketu: v('fPay'), atlikta: false, sukurta: F.serverTimestamp()
-    });
-    await Promise.race([save, new Promise((_, no) => setTimeout(() => no(new Error('laikas')), 15000))]);
+    const { sendRequest, showCode } = await import('./pokalbis.js');
+    const code = await sendRequest({ vardas: v('fName'), mokykla: v('fSchool'), zaidimas: v('fGame'), klase: v('fClass'), kontaktas: v('fContact'), moketu: v('fPay') });
+    try { localStorage.setItem('pokalbis', code); } catch {}
+    $('myCode').textContent = showCode(code);
     form.reset(); form.hidden = true; $('done').hidden = false;
   } catch (x) {
     console.error(x);

@@ -4,69 +4,74 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Mokytojų prašymai</title>
+<meta name="referrer" content="no-referrer">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1430);--ink:light-dark(#121a3d,#eef1ff);--soft:light-dark(#4b5377,#b4bce0);--line:light-dark(#c9cfe8,#3a4272);--link:light-dark(#2146d6,#a9b9ff)}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif}
-header{background:light-dark(#2146d6,#1b37ab);color:#fff;padding:24px max(16px,calc((100% - 900px)/2));display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
-h1{margin:0;font-size:32px;font-weight:800;line-height:1.1}
-main{max-width:932px;margin:auto;padding:28px 16px 60px}
-form{max-width:380px}label{display:block;font-weight:500;margin-bottom:14px}
-input{display:block;width:100%;min-height:46px;margin-top:4px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px Rubik,sans-serif}
-button{min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:10px;background:none;color:inherit;font:500 16px Rubik,sans-serif;cursor:pointer}
-button.main{background:#ff5a45;border-color:#ff5a45;color:#1c0905;font-weight:700}
-article{border-bottom:2px solid var(--line);padding:20px 0;overflow-wrap:anywhere}
-article.ok{opacity:.6}h2{margin:0;font-size:20px}article p{margin:4px 0}.s{color:var(--soft)}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-#msg{font-weight:500}
-</style>
+<link rel="stylesheet" href="pokalbis.css">
+<title>Mokytojų prašymai</title>
 </head>
 <body>
 <header><h1>Mokytojų prašymai</h1><button id="out" hidden>Atsijungti</button></header>
 <main>
   <p id="msg" role="status">Jungiamasi</p>
-  <form id="login" hidden>
+  <form id="login" class="narrow" hidden>
     <label>El. paštas<input id="em" type="email" autocomplete="username"></label>
     <label>Slaptažodis<input id="pw" type="password" autocomplete="current-password"></label>
     <button class="main">Prisijungti</button>
   </form>
   <div id="list"></div>
+  <section id="talk" hidden>
+    <button id="back">Visi prašymai</button>
+    <h2 id="who" style="margin-top:16px"></h2>
+    <p id="info" class="s"></p>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <form id="write"><label>Atsakymas<textarea id="text" maxlength="1000"></textarea></label><button class="main">Siųsti</button></form>
+    <p id="err" class="err" role="alert"></p>
+  </section>
 </main>
 <script type="module">
-const $ = id => document.getElementById(id);
-const say = t => { $('msg').textContent = t; };
-const LIB = 'https://www.gstatic.com/firebasejs/10.12.2/';
+import { firebase, sendMessage, watch, composer } from './pokalbis.js';
+const $ = id => document.getElementById(id), say = t => { $('msg').textContent = t; };
+const el = (tag, text, cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; return e; };
 try {
-  const [A, U, F] = await Promise.all(['app', 'auth', 'firestore'].map(x => import(`${LIB}firebase-${x}.js`)));
-  const app = A.initializeApp({ apiKey: 'AIzaSyBfV5n1EVLsPKtC3U5yr8EZvT3RzhxKoyw', authDomain: 'prisijunk.firebaseapp.com', projectId: 'prisijunk', appId: '1:55655779497:web:45e0ecdf508fa5c7242db8' });
-  const auth = U.getAuth(app), db = F.getFirestore(app);
-  let stop = null;
+  const { app, F, db } = await firebase();
+  const U = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'), auth = U.getAuth(app);
+  let stopList = null, stopTalk = null, code = '', turn = 0;
+  const info = x => [x.mokykla, x.klase, x.kontaktas || 'kontakto nepaliko', `mokama versija: ${x.moketu}`].filter(Boolean).join(', ');
 
-  const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls; return e; };
-  const fail = () => say('Veiksmas nepavyko. Pabandyk dar kartą.');
+  function close() { turn++; stopTalk?.(); stopTalk = null; code = ''; $('talk').hidden = true; $('list').hidden = false; $('text').value = ''; $('err').textContent = ''; }
+  async function open(d) {
+    close(); const t = turn, x = d.data();
+    code = d.id; $('list').hidden = true; $('talk').hidden = false; $('chat').replaceChildren();
+    $('who').textContent = `${x.vardas}: ${x.zaidimas}`; $('info').textContent = info(x);
+    const s = await watch(d.id, 'autorius', $('chat'), st => { if (st === 'error') $('err').textContent = 'Pokalbio parodyti nepavyko.'; });
+    t === turn ? stopTalk = s : s();
+  }
+  async function remove(ref) {
+    const all = await F.getDocs(F.collection(ref, 'zinutes'));
+    for (let i = 0; i < all.docs.length; i += 400) { const b = F.writeBatch(db); all.docs.slice(i, i + 400).forEach(m => b.delete(m.ref)); await b.commit(); }
+    await F.deleteDoc(ref);
+  }
   function card(d) {
-    const x = d.data(), c = el('article', '', x.atlikta ? 'ok' : '');
-    c.append(el('h2', x.zaidimas), el('p', `${x.vardas}, ${x.kontaktas}`));
-    const more = [x.mokykla, x.klase].filter(Boolean).join(', ');
-    if (more) c.append(el('p', more));
-    c.append(el('p', `Mokama versija: ${x.moketu}. ${x.sukurta ? x.sukurta.toDate().toLocaleString('lt-LT') : ''}`, 's'));
-    const row = el('div', '', 'row'), done = el('button', x.atlikta ? 'Grąžinti į naujus' : 'Atsakyta'), del = el('button', 'Ištrinti');
-    done.onclick = () => F.updateDoc(d.ref, { atlikta: !x.atlikta }).catch(fail);
-    del.onclick = () => { if (del.dataset.sure) F.deleteDoc(d.ref).catch(fail); else { del.dataset.sure = 1; del.textContent = 'Tikrai ištrinti?'; } };
-    row.append(done, del); c.append(row);
+    const x = d.data(), c = document.createElement('article'), h = el('h2', `${x.vardas}: ${x.zaidimas}`), row = el('div', '', 'row');
+    if (x.nauja) h.append(el('span', 'Laukia atsakymo', 'new'));
+    const go = el('button', 'Atidaryti pokalbį', 'main'), done = el('button', 'Atsakyti nereikia'), del = el('button', 'Ištrinti');
+    go.onclick = () => open(d);
+    done.onclick = () => F.updateDoc(d.ref, { nauja: false }).catch(() => say('Pažymėti nepavyko.'));
+    del.onclick = () => { if (del.dataset.sure) remove(d.ref).catch(() => say('Ištrinti nepavyko.')); else { del.dataset.sure = 1; del.textContent = 'Tikrai ištrinti pokalbį?'; } };
+    row.append(go); if (x.nauja) row.append(done); row.append(del);
+    c.append(h, el('p', info(x)), el('p', x.sukurta ? x.sukurta.toDate().toLocaleString('lt-LT') : '', 's'), row);
     return c;
   }
   U.onAuthStateChanged(auth, user => {
-    if (stop) { stop(); stop = null; }
-    $('list').replaceChildren(); $('login').hidden = !!user; $('out').hidden = !user;
+    stopList?.(); stopList = null; close();
+    $('list').replaceChildren(); $('login').hidden = !!user; $('out').hidden = !user; document.title = 'Mokytojų prašymai';
     if (!user) { say('Prisijunk ta pačia paskyra kaip „Serverio įsilaužime“.'); return; }
     say('Kraunama');
-    stop = F.onSnapshot(F.query(F.collection(db, 'prasymai'), F.orderBy('sukurta', 'desc'), F.limit(200)), s => {
-      const open = s.docs.filter(d => !d.data().atlikta).length;
-      say(s.empty ? 'Prašymų dar nėra.' : `Neatsakyta: ${open}. Iš viso: ${s.size}.`);
-      $('list').replaceChildren(...s.docs.map(card));
+    stopList = F.onSnapshot(F.query(F.collection(db, 'prasymai'), F.orderBy('sukurta', 'desc'), F.limit(200)), s => {
+      const docs = [...s.docs].sort((a, b) => b.data().nauja - a.data().nauja), n = docs.filter(d => d.data().nauja).length;
+      say(s.empty ? 'Prašymų dar nėra.' : `Laukia atsakymo: ${n}. Iš viso: ${s.size}.`);
+      document.title = (n ? `(${n}) ` : '') + 'Mokytojų prašymai';
+      $('list').replaceChildren(...docs.map(card));
     }, () => say('Prašymų parodyti negalima. Patikrink, ar paskelbtos naujos taisyklės ir ar ši paskyra yra administratoriaus.'));
   });
   $('login').onsubmit = async e => {
@@ -75,6 +80,8 @@ try {
     catch { say('Prisijungti nepavyko. Patikrink el. paštą ir slaptažodį.'); }
   };
   $('out').onclick = () => U.signOut(auth);
+  $('back').onclick = close;
+  composer($('write'), t => sendMessage(code, 'autorius', t), t => { $('err').textContent = t; });
 } catch (x) { console.error(x); say('Nepavyko prisijungti prie „Firebase“. Patikrink internetą ir perkrauk puslapį.'); }
 </script>
 </body>

@@ -1,0 +1,22 @@
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1430);--ink:light-dark(#121a3d,#eef1ff);--soft:light-dark(#4b5377,#b4bce0);--line:light-dark(#c9cfe8,#3a4272);--link:light-dark(#2146d6,#a9b9ff);--panel:light-dark(#ffe9a8,#3a3f6b);--blue:light-dark(#2146d6,#1b37ab)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif}
+header{background:var(--blue);color:#fff;padding:20px max(16px,calc((100% - 800px)/2));display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between}
+header a{color:#fff}h1{margin:0;font-size:clamp(26px,5vw,32px);font-weight:800;line-height:1.1}h2{margin:0;font-size:20px}
+main{max-width:832px;margin:auto;padding:24px 16px 48px}
+label{display:block;font-weight:500;margin-bottom:14px}
+input,textarea{display:block;width:100%;min-height:46px;margin-top:4px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:16px/1.4 Rubik,sans-serif}
+textarea{height:84px;resize:vertical}
+button{min-height:44px;padding:8px 16px;border:2px solid var(--line);border-radius:10px;background:none;color:inherit;font:500 16px Rubik,sans-serif;cursor:pointer}
+button.main{background:#ff5a45;border-color:#ff5a45;color:#1c0905;font-weight:700}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #ffc933;outline-offset:2px}
+.narrow{max-width:400px}.s{color:var(--soft)}
+.chat{height:min(56vh,520px);overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:16px;border:2px solid var(--line);border-radius:14px;margin:16px 0 12px}
+.chat p{margin:0;padding:10px 14px;border-radius:14px;max-width:80%;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat p:first-child{margin-top:auto}
+.chat .me{align-self:flex-end;background:var(--blue);color:#fff}.chat .other{align-self:flex-start;background:var(--panel)}
+.chat small{display:block;font-size:13px;margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+article{border-bottom:2px solid var(--line);padding:18px 0;overflow-wrap:anywhere}article p{margin:4px 0}
+.new{background:#ffc933;color:#121a3d;border-radius:6px;padding:2px 8px;font-size:14px;font-weight:700;margin-left:8px;white-space:nowrap}
+.err{color:light-dark(#b3261e,#ffb4ab);font-weight:500;min-height:1.5em;margin:8px 0}
