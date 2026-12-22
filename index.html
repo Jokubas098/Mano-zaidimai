@@ -43,7 +43,7 @@ nav b{font-size:20px;margin-right:auto}nav a{color:#fff;padding:10px 0;text-unde
 @media(max-width:680px){.top{grid-template-columns:minmax(0,1fr)}nav b{width:100%}}
 </style>
 <header class="hero band">
-  <nav aria-label="Pagrindinis meniu"><b>Mano žaidimai</b><a href="#klasei">Visai klasei</a><a href="#zaidimai">Nemokami žaidimai</a><a href="#kaip">Kaip pradėti</a><a href="pokalbis.html">Mano pokalbis</a></nav>
+  <nav aria-label="Pagrindinis meniu"><b>Mano žaidimai</b><a href="#klasei">Visai klasei</a><a href="#zaidimai">Nemokami žaidimai</a><a href="#pilna">Pilna versija</a><a href="#kaip">Kaip pradėti</a><a href="pokalbis.html">Mano pokalbis</a></nav>
   <div class="top">
     <div class="say">
       <h1>Lietuviški žaidimai tavo pamokai</h1>
@@ -92,7 +92,7 @@ nav b{font-size:20px;margin-right:auto}nav a{color:#fff;padding:10px 0;text-unde
     <article>
       <svg viewBox="0 0 400 190" aria-hidden="true"><path fill="#0b5268" d="M0 0h400v190H0z"/><path fill="#08394a" d="M0 158h400v32H0z"/><path fill="#121a3d" d="M100 30h200v122H100z"/><path fill="#1f7f9c" d="M110 40h180v102H110z"/><path fill="#8fe0f2" d="M110 40h180L110 120z" opacity=".25"/><path fill="#121a3d" d="M76 152h248l14 14H62z"/><path fill="#ffc933" d="M168 88h64v42h-64z"/><path fill="#e0a412" d="M214 88h18v42h-18z"/><path d="M180 88V74a20 20 0 0 1 40 0v14" fill="none" stroke="#fff" stroke-width="8"/><circle cx="200" cy="106" r="6" fill="#121a3d"/><path fill="#121a3d" d="M197 108h6v13h-6z"/></svg>
       <div class="in"><h3>Serverio įsilaužimas</h3><p>Viktorina: mokiniai atsako į klausimus, renka taškus ir bando atspėti vieni kitų žaidimo slaptažodžius.</p>
-      <ul><li>Trunka 3, 5, 7 arba 10 minučių</li><li>Galima žaisti po vieną arba komandomis</li><li>Mokytojai su paskyra kuria savo klausimus ir įkelia juos iš „Excel“</li></ul>
+      <ul><li>Trunka 3, 5, 7 arba 10 minučių</li><li>Galima žaisti po vieną arba komandomis</li><li>22 klausimai nemokamai, savi klausimai pilnoje versijoje</li></ul>
       <div class="act"><button class="btn" data-ask="Serverio įsilaužimas">Noriu išbandyti su klase</button><a href="https://jokubas098.github.io/Siaures-serverio-isilauzimas/">Pažiūrėti</a></div></div>
     </article>
     <article>
@@ -124,6 +124,28 @@ nav b{font-size:20px;margin-right:auto}nav a{color:#fff;padding:10px 0;text-unde
   <p id="none" hidden>Tokio žaidimo nėra. Pabandyk kitą žodį arba dalyką.</p>
   <div class="rest"><h3>Pertraukai</h3>
     <a href="zaidimai/racing/index.html">Lenktynės</a><a href="zaidimai/platformer/index.html">Šuoliai per platformas</a><a href="zaidimai/tic%20tac/index.html">Kryžiukai nuliukai</a></div>
+</section>
+
+<style>
+#pilna{background:var(--panel)}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px;margin-top:28px}
+.plans article{background:var(--bg);border-radius:16px;padding:24px;display:flex;flex-direction:column}
+.plans .full{background:var(--blue);color:#fff}
+.plans b{font-size:clamp(34px,5vw,46px);font-weight:800;line-height:1.1;margin:8px 0 12px}.plans b small{font-size:17px;font-weight:500}
+.plans ul{margin:0 0 20px;padding-left:20px}.plans li{margin-bottom:6px}.plans .btn{margin-top:auto;align-self:flex-start}
+.fine{margin-top:18px;max-width:62ch}
+</style>
+<section class="band" id="pilna">
+  <h2>„Serverio įsilaužimas“ su tavo klausimais</h2>
+  <div class="plans">
+    <article><h3>Išbandyti</h3><b>0 €</b>
+      <ul><li>22 bendrų žinių klausimai</li><li>Visa klasė žaidžia vienu metu</li><li>Komandos ir žaidimo trukmės pasirinkimas</li><li>Paskyros nereikia</li></ul>
+      <a class="btn" href="https://jokubas098.github.io/Siaures-serverio-isilauzimas/">Žaisti nemokamai</a></article>
+    <article class="full"><h3>Pilna versija</h3><b>1 € <small>per mėnesį mokytojui</small></b>
+      <ul><li>Savo klausimų rinkiniai bet kuriam dalykui</li><li>Klausimų įkėlimas iš „Excel“</li><li>Aštuoni klausimų tipai</li><li>Dalijimasis rinkiniais su kitais mokytojais</li></ul>
+      <button class="btn" data-ask="Serverio įsilaužimas: pilna versija">Noriu pilnos versijos</button></article>
+  </div>
+  <p class="fine">Kaina planuojama, mokėjimai dar neįjungti. Jei domina, atsiųsk prašymą ir gausi atsakymą pokalbyje.</p>
 </section>
 
 <style>
@@ -161,10 +183,10 @@ dialog small{font-size:14px;color:var(--soft)}
     <h2 id="askT">Noriu išbandyti su klase</h2>
     <label>Vardas<input id="fName" maxlength="80" autocomplete="name"></label>
     <label>El. paštas arba telefonas (nebūtina)<input id="fContact" maxlength="120"></label>
-    <label>Žaidimas<select id="fGame"><option>Prakeiktas serveris</option><option>Serverio įsilaužimas</option><option>Paslaptis stotyje Aurora</option><option>Naujas žaidimas mano pamokai</option></select></label>
+    <label>Žaidimas<select id="fGame"><option>Prakeiktas serveris</option><option>Serverio įsilaužimas</option><option>Serverio įsilaužimas: pilna versija</option><option>Paslaptis stotyje Aurora</option><option>Naujas žaidimas mano pamokai</option></select></label>
     <label>Mokykla (nebūtina)<input id="fSchool" maxlength="120" autocomplete="organization"></label>
     <label>Dalykas ir klasė (nebūtina)<input id="fClass" maxlength="120"></label>
-    <label>Ar domintų mokama versija?<select id="fPay"><option value="galbūt">Galbūt</option><option value="taip">Taip</option><option value="ne">Ne</option></select></label>
+    <label>Ar mokėtum 1 € per mėnesį už pilną versiją?<select id="fPay"><option value="galbūt">Galbūt</option><option value="taip">Taip</option><option value="ne">Ne</option></select></label>
     <div class="trap" aria-hidden="true"><input id="fWeb" tabindex="-1" autocomplete="off"></div>
     <small>Išsiuntęs gausi kodą ir galėsi su manimi susirašinėti svetainėje. Kontaktą naudosiu tik šiam prašymui. Mokinių duomenų nerašyk.</small>
     <p id="err" role="alert"></p>
