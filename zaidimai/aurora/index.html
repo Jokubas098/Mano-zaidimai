@@ -99,7 +99,20 @@ button:focus-visible,input:focus-visible,.hs:focus-visible{outline:4px solid var
 .letters span{width:46px;height:52px;border-radius:12px;background:var(--gr);color:#fff;display:grid;place-items:center;font-family:Fredoka;font-size:28px;font-weight:700}
 .ans{padding-left:1.2em;margin:.3em 0 1em}.ans li{margin-bottom:4px}
 .trow{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.trow .btn{font-size:16px;min-height:44px;padding:8px 18px}
-@media print{body{background:#fff}main>section,.trow,.x{display:none!important}.modal{position:static;background:none;display:block;padding:0}.pop{box-shadow:none;max-height:none;width:100%;overflow:visible;animation:none}}
+@media print{body{background:#fff}main>section:not(#v-teach),.tc:not(#ansC),.trow,.modal{display:none!important}.tc{box-shadow:none}}
+.tsk{font-size:21px;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f7fa;border-radius:14px;padding:14px}
+.word.own{font-size:24px;letter-spacing:.04em;width:100%}
+.mem em{font-style:normal;font-weight:700;font-size:clamp(13px,2.6vw,16px);line-height:1.15;overflow-wrap:anywhere}.mem button.up em{transform:rotateY(180deg)}
+.joinf{margin-top:18px;border-top:3px dashed #e0b98a;padding-top:14px}.joinf div{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.joinf input,.tc input,.tc textarea{font:inherit;min-height:46px;padding:8px 12px;border:2px solid #d8c3a5;border-radius:12px;background:#fff;color:var(--ink);width:100%}
+.joinf input{flex:1 1 120px;width:auto}.joinf p{font-size:15px;color:#b3261e;margin:8px 0 0}
+.tc{background:#fff;border-radius:24px;padding:clamp(16px,3vw,28px);box-shadow:0 8px 0 #e0b98a;margin-bottom:24px}.tc h2{margin-bottom:12px}
+.tc label{display:block;font-weight:700;margin-bottom:12px}.tc textarea{min-height:76px;resize:vertical}.tc fieldset{border:2px solid #ffe8c7;border-radius:16px;padding:12px 16px;margin:0 0 14px}.tc legend{font-family:Fredoka;font-weight:600;padding:0 6px}
+.lv{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:2px solid #ffe8c7}.lv b{overflow-wrap:anywhere}
+.tc .btn.alt{background:#fff3df}
+.trow .btn,.lv .btn{font-size:15px;min-height:44px;padding:8px 16px}
+.code{font-family:Fredoka;font-weight:700;font-size:clamp(40px,9vw,64px);letter-spacing:.12em;line-height:1.1}
+.live{overflow-x:auto}.live table{border-collapse:collapse;width:100%;font-size:15px}.live th,.live td{text-align:left;padding:8px 10px;border-bottom:2px solid #ffe8c7}
 .shake{animation:sh .4s}
 @keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;background:#fff;border-radius:32px;padding:clamp(20px,4vw,44px);box-shadow:0 12px 0 #e0b98a}
@@ -136,7 +149,7 @@ button:focus-visible,input:focus-visible,.hs:focus-visible{outline:4px solid var
   <rect width="300" height="240" fill="url(#sky)"/>
   <g fill="#fff"><circle cx="30" cy="30" r="2"/><circle cx="90" cy="160" r="2"/><circle cx="270" cy="150" r="2"/><circle cx="200" cy="25" r="2"/><circle cx="40" cy="150" r="2"/></g>
   <circle cx="245" cy="60" r="28" fill="#3a86ff"/><path d="M228 52q10-8 18 0t14 4" stroke="#06d6a0" stroke-width="6" fill="none" stroke-linecap="round"/>
-  <text x="150" y="128" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="56" fill="#ffd23f">MCMLXIX</text>
+  <text id="picT" x="150" y="128" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-weight="700" font-size="56" fill="#ffd23f">MCMLXIX</text>
   <path d="M0 215q75-25 150-8t150-6v99H0z" fill="url(#gnd)"/>
   <ellipse cx="60" cy="255" rx="26" ry="8" fill="#94a7b3"/><ellipse cx="230" cy="270" rx="34" ry="9" fill="#94a7b3"/>
   <path d="M190 225V150" stroke="#e9eef2" stroke-width="5"/><path d="M192 150h50v30h-50z" fill="#ff8a3d"/>
@@ -160,6 +173,7 @@ button:focus-visible,input:focus-visible,.hs:focus-visible{outline:4px solid var
    <button class="btn" id="startB" type="button" style="margin-top:12px">Pradėti nuotykį</button>
    <button class="btn alt" id="teachB" type="button" style="margin-top:12px">Mokytojams</button>
    <p id="teachE" role="status" style="font-size:15px"></p>
+   <form id="joinF" class="joinf"><b>Turi pamokos kodą?</b><div><input id="jc" maxlength="6" placeholder="Kodas" aria-label="Pamokos kodas" autocomplete="off" autocapitalize="characters"><input id="jn" maxlength="20" placeholder="Slapyvardis" aria-label="Slapyvardis" autocomplete="off"><button class="btn alt">Jungtis</button></div><p id="joinE" role="status"></p></form>
   </div>
   <svg viewBox="0 0 300 300" aria-hidden="true">
    <circle cx="150" cy="150" r="140" fill="#1d2740"/>
@@ -184,18 +198,36 @@ button:focus-visible,input:focus-visible,.hs:focus-visible{outline:4px solid var
  </div>
  <div class="bar">
   <div class="inv"><span class="lab">Krepšelis</span><div class="inv" id="slots"></div></div>
-  <div class="clock" id="clock">0:00</div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn alt" id="stopT" type="button" hidden>Baigti bandymą</button><div class="clock" id="clock">0:00</div></div>
  </div>
 </section>
 
 <section id="v-win" class="wrap" hidden>
  <div class="end">
   <svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#1d2740"/><g transform="rotate(30 100 100)"><path d="M100 30c22 22 25 64 18 98H82c-7-34-4-76 18-98z" fill="#fff"/><circle cx="100" cy="80" r="13" fill="#3a86ff" stroke="#1d2740" stroke-width="4"/><path d="M84 112l-18 24 22-4zM116 112l18 24-22-4z" fill="#ef476f"/><path d="M88 128h24l-12 40z" fill="#ff8a3d"/></g></svg>
-  <h1>Kapsulė paleista!</h1>
-  <p style="font-size:19px">Jūs pabėgote iš stoties Aurora ir skrendate namo. Šaunuoliai!</p>
+  <h1 id="wH">Kapsulė paleista!</h1>
+  <p id="wP" style="font-size:19px">Jūs pabėgote iš stoties Aurora ir skrendate namo. Šaunuoliai!</p>
   <div class="stats"><div><b id="wTime">–</b>laikas</div><div><b id="wHints">–</b>užuominos</div></div>
   <button class="btn" type="button" id="againB">Žaisti dar kartą</button>
  </div>
+</section>
+
+<section id="v-teach" class="wrap" hidden>
+ <div class="tc"><h1>Mokytojo langas</h1><p id="who"></p><div class="trow"><button class="btn alt" type="button" id="clT">Uždaryti</button><button class="btn alt" type="button" id="outB">Atsijungti</button></div></div>
+ <div class="tc" id="liveC"><h2>Pamoka</h2><div id="liveH"></div><div class="live" id="liveT"></div>
+  <form id="bcF" class="trow" hidden><input id="bcI" maxlength="200" placeholder="Žinutė visiems mokiniams" aria-label="Žinutė visiems mokiniams" style="flex:1 1 220px;width:auto"><button class="btn">Siųsti</button><button class="btn alt" type="button" id="endL">Baigti pamoką</button></form></div>
+ <div class="tc"><h2>Lygiai</h2><div id="lvls"></div><div class="trow"><button class="btn" type="button" id="newL">Kurti naują lygį</button></div>
+  <form id="opF" class="trow"><input id="opI" maxlength="6" placeholder="Pamokos kodas" aria-label="Pamokos kodas" style="flex:0 1 180px;width:auto"><button class="btn alt">Atidaryti lygį pagal kodą</button></form><p id="lvE" role="status"></p>
+  <p style="font-size:15px;color:#6b7590">Lygiai saugomi šioje naršyklėje. Kitame kompiuteryje lygį atidarysi pagal pamokos kodą, kol pamoka nebaigta.</p></div>
+ <form class="tc" id="edF" hidden><h2>Lygio kūrimas</h2>
+  <label>Pavadinimas<input id="eT" maxlength="60" required></label>
+  <label>Įžanga mokiniams (nebūtina)<textarea id="eS" maxlength="400"></textarea></label>
+  <label>Laikas minutėmis (0 – be ribos)<input id="eM" type="number" min="0" max="120" value="0"></label>
+  <div id="eQ"></div>
+  <fieldset><legend>Spintelės poros (nebūtina)</legend><label>Nuo 4 iki 8 porų, po vieną eilutėje: žodis = atitikmuo<textarea id="eP" rows="8" placeholder="dog = šuo&#10;cat = katė&#10;bird = paukštis&#10;fish = žuvis" style="min-height:190px"></textarea></label></fieldset>
+  <p id="edE" role="alert" style="color:#b3261e;font-weight:700"></p>
+  <div class="trow"><button class="btn">Išsaugoti</button><button class="btn alt" type="button" id="edX">Atšaukti</button></div></form>
+ <div class="tc" id="ansC"><h2>Pradinio lygio atsakymai</h2><div id="ans"></div></div>
 </section>
 
 <div class="modal" id="modal" hidden><div class="pop" id="pop" role="dialog" aria-modal="true"></div></div>
@@ -204,7 +236,9 @@ button:focus-visible,input:focus-visible,.hs:focus-visible{outline:4px solid var
 <script>
 {
 const $=s=>document.querySelector(s);
-const S={sc:0,card:false,cardUsed:false,drawer:false,cell:false,box:false,powered:false,food:false,fed:false,course:false,rot:[1,3,2,1,1,2,3,2,1,3,1,2,2,1,3,1],picDone:false,hints:0,hl:[0,0,0],t0:0,timer:null};
+/* L – mokytojo sukurtas lygis (null – pradinis), ME – prisijungęs mokinys, TEST – mokytojas bando */
+let L=null,ME=null,TEST=false;
+const S={wrong:0,sc:0,card:false,cardUsed:false,drawer:false,cell:false,box:false,powered:false,food:false,fed:false,course:false,rot:[1,3,2,1,1,2,3,2,1,3,1,2,2,1,3,1],picDone:false,hints:0,hl:[0,0,0],t0:0,timer:null};
 const tile=(i,r)=>`<g transform="rotate(${r*90} 37.5 37.5)"><svg width="75" height="75" viewBox="${(i%4)*75} ${Math.floor(i/4)*75} 75 75"><use href="#picG"/></svg></g>`;
 const ITEMS=[['card','Raktų kortelė'],['food','Kosminė trąša'],['cell','Kuro elementas']];
 let actx=null;
@@ -265,11 +299,11 @@ const ROOM2=()=>`
 </g>
 <g class="hs" data-h="board" tabindex="0" role="button" aria-label="Lenta su lygtimis">
  <rect x="300" y="60" width="400" height="250" rx="10" fill="#fff" stroke="#5b6b85" stroke-width="10"/>
- <g font-family="Fredoka" font-weight="600" font-size="34" fill="#1d2740">
+ ${L?`<text x="500" y="180" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="48" fill="#1d2740">UŽDUOTIS</text><path d="M390 215h220M420 245h160" stroke="#9fb3bf" stroke-width="8" stroke-linecap="round"/>`:` <g font-family="Fredoka" font-weight="600" font-size="34" fill="#1d2740">
   <use href="#st" x="330" y="80" width="40" height="40"/><text x="374" y="112">+</text><use href="#st" x="396" y="80" width="40" height="40"/><text x="440" y="112">+</text><use href="#mn" x="462" y="80" width="40" height="40"/><text x="510" y="112">= 14</text>
   <use href="#st" x="330" y="145" width="40" height="40"/><text x="374" y="177">×</text><use href="#mn" x="396" y="145" width="40" height="40"/><text x="444" y="177">= 20</text>
   <use href="#pl" x="330" y="210" width="40" height="40"/><text x="374" y="242">+</text><use href="#mn" x="396" y="210" width="40" height="40"/><text x="440" y="242">−</text><use href="#st" x="462" y="210" width="40" height="40"/><text x="510" y="242">= 6</text>
- </g>
+ </g>`}
  <rect x="560" y="300" width="80" height="10" fill="#5b6b85"/>
 </g>
 <rect x="40" y="400" width="920" height="18" rx="4" fill="#5b6b85"/><rect x="70" y="418" width="16" height="80" fill="#3e4a60"/><rect x="914" y="418" width="16" height="80" fill="#3e4a60"/>
@@ -325,34 +359,36 @@ const ROOMS=[
 const ACT={
  window:()=>say('Pro iliuminatorių matosi Žemė. Atrodo tokia maža... Laikas grįžti namo!'),
  bed:()=>say('Po pagalve – tik kosminės kojinės. Ne tai, ko ieškai.'),
- book:()=>open(`<h2>Mėlyna knyga</h2><p>„Žvaigždžių atlasas“. Paraštėje kažkas užrašė:</p><div class="bigN" style="color:var(--bl);font-size:64px">36 : 9 − 2</div>`),
- pbook:()=>open(`<h2>Violetinė knyga</h2><p>„Kosminiai receptai“. Ant viršelio flomasteriu:</p><div class="bigN" style="color:#9b5de5;font-size:64px">3 × 3 − 1</div>`),
- gbook:()=>open(`<h2>Žalia knyga</h2><p>„Augalai be gravitacijos“. Ant nugarėlės:</p><div class="bigN" style="color:#06a37a;font-size:64px">12 : 4 + 1</div>`),
- mug:()=>open(`<h2>Raudonas puodelis</h2><p>Apvertei puodelį. Ant dugno užrašyta:</p><div class="bigN" style="color:var(--re);font-size:64px">4 × 4 − 9</div>`),
- ball:()=>open(`<h2>Geltonas kamuolys</h2><p>Ant kamuolio flomasteriu parašyta:</p><div class="bigN" style="color:#e0a800;font-size:64px">(20 − 5) : 3</div>`),
- note:()=>open(`<h2>Raštelis</h2><p>„Stalčiaus kodas paslėptas daiktuose, bet ne visuose. Išspręsk ir dėliok tokia tvarka:</p><ol style="font-size:18px"><li>Spalva, kaip prinokęs pomidoras.</li><li>Spalva, kaip giedras dangus.</li><li>Spalva, kaip saulė vaikų piešiniuose.</li></ol><p>Atsargiai – kiti daiktai meluoja!“</p><p style="text-align:right">– Kapitonė Rūta</p>`),
- drawer:()=>S.drawer?say('Stalčius jau tuščias.'):lock(3,'725','Užrakintas stalčius','Įvesk trijų skaitmenų kodą.',()=>{S.drawer=true;S.card=true;reward('card','Raktų kortelė','Stalčiuje gulėjo raktų kortelė! Ji tiks durims.')}),
+ book:()=>L?junk('mėlynoje knygoje'):open(`<h2>Mėlyna knyga</h2><p>„Žvaigždžių atlasas“. Paraštėje kažkas užrašė:</p><div class="bigN" style="color:var(--bl);font-size:64px">36 : 9 − 2</div>`),
+ pbook:()=>L?junk('violetinėje knygoje'):open(`<h2>Violetinė knyga</h2><p>„Kosminiai receptai“. Ant viršelio flomasteriu:</p><div class="bigN" style="color:#9b5de5;font-size:64px">3 × 3 − 1</div>`),
+ gbook:()=>L?junk('žalioje knygoje'):open(`<h2>Žalia knyga</h2><p>„Augalai be gravitacijos“. Ant nugarėlės:</p><div class="bigN" style="color:#06a37a;font-size:64px">12 : 4 + 1</div>`),
+ mug:()=>L?junk('puodelyje'):open(`<h2>Raudonas puodelis</h2><p>Apvertei puodelį. Ant dugno užrašyta:</p><div class="bigN" style="color:var(--re);font-size:64px">4 × 4 − 9</div>`),
+ ball:()=>L?junk('ant kamuolio'):open(`<h2>Geltonas kamuolys</h2><p>Ant kamuolio flomasteriu parašyta:</p><div class="bigN" style="color:#e0a800;font-size:64px">(20 − 5) : 3</div>`),
+ note:()=>L?task(0,'Raštelis','Šią užduotį išsprendęs atrakinsi stalčių:'):open(`<h2>Raštelis</h2><p>„Stalčiaus kodas paslėptas daiktuose, bet ne visuose. Išspręsk ir dėliok tokia tvarka:</p><ol style="font-size:18px"><li>Spalva, kaip prinokęs pomidoras.</li><li>Spalva, kaip giedras dangus.</li><li>Spalva, kaip saulė vaikų piešiniuose.</li></ol><p>Atsargiai – kiti daiktai meluoja!“</p><p style="text-align:right">– Kapitonė Rūta</p>`),
+ drawer:()=>S.drawer?say('Stalčius jau tuščias.'):(L?(...a)=>alock(0,'Užrakintas stalčius','Užduotis parašyta raštelyje ant sienos.',a[4]):lock)(3,'725','Užrakintas stalčius','Įvesk trijų skaitmenų kodą.',()=>{S.drawer=true;S.card=true;reward('card','Raktų kortelė','Stalčiuje gulėjo raktų kortelė! Ji tiks durims.')}),
  door:()=>{if(S.cardUsed)return go(1);if(!S.card)return say('Durys užrakintos. Šalia – kortelių skaitytuvas. Reikia raktų kortelės.');
-  lock(4,'1969','Durų kodas','Kortelė priimta! Dabar reikia keturženklio kodo. Virš klaviatūros užrašyta: „Metai, kai žmogus pirmą kartą žengė Mėnuliu. Senovės romėnai juos užrašytų taip, kaip paveiksle.“',()=>{S.cardUsed=true;S.card=false;render();say('Durys atsidarė!');setTimeout(()=>go(1),1300)})},
- frame:()=>{if(S.picDone)return open(`<h2>Paveikslas</h2><div class="tiles">${S.rot.map((r,i)=>`<button type="button" disabled><svg viewBox="0 0 75 75">${tile(i,0)}</svg></button>`).join('')}</div><p class="center">Astronautas Mėnulyje ir paslaptingos raidės <b>MCMLXIX</b>.</p>`);
+  (L?(...a)=>alock(1,'Durų spyna','Kortelė priimta! Užduotis paslėpta paveiksle virš stalo.',a[4]):lock)(4,'1969','Durų kodas','Kortelė priimta! Dabar reikia keturženklio kodo. Virš klaviatūros užrašyta: „Metai, kai žmogus pirmą kartą žengė Mėnuliu. Senovės romėnai juos užrašytų taip, kaip paveiksle.“',()=>{S.cardUsed=true;S.card=false;render();say('Durys atsidarė!');setTimeout(()=>go(1),1300)})},
+ frame:()=>{if(S.picDone)return L?task(1,'Kita paveikslo pusė','Šią užduotį išsprendęs atrakinsi duris:'):open(`<h2>Paveikslas</h2><div class="tiles">${S.rot.map((r,i)=>`<button type="button" disabled><svg viewBox="0 0 75 75">${tile(i,0)}</svg></button>`).join('')}</div><p class="center">Astronautas Mėnulyje ir paslaptingos raidės <b>MCMLXIX</b>.</p>`);
   open(`<h2>Sumaišytas paveikslas</h2><p>Kažkas pasuko paveikslo dalis. Spausk dalį, kad ji pasisuktų.</p><div class="tiles" id="tl"></div>`,p=>{const tl=p.querySelector('#tl');
    const draw=()=>{tl.innerHTML=S.rot.map((r,i)=>`<button type="button" data-t="${i}" aria-label="Dalis ${i+1}"><svg viewBox="0 0 75 75">${tile(i,r)}</svg></button>`).join('');
     tl.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.t;S.rot[i]=(S.rot[i]+1)%4;tone(420,.05);draw();tl.querySelector(`[data-t="${i}"]`).focus();
-     if(S.rot.every(x=>x===0)){S.picDone=true;yay();render();setTimeout(()=>{p.insertAdjacentHTML('beforeend','<p class="center f" style="font-size:22px;color:#06a37a">Paveikslas sudėtas! Ką reiškia šios raidės?</p>');tl.querySelectorAll('button').forEach(x=>x.disabled=true)},50)}}))};draw()})},
+     if(S.rot.every(x=>x===0)){S.picDone=true;yay();render();setTimeout(()=>{p.insertAdjacentHTML('beforeend',`<p class="center f" style="font-size:22px;color:#06a37a">${L?'Paveikslas sudėtas! Uždaryk ir spausk jį dar kartą: kitoje pusėje kažkas parašyta.':'Paveikslas sudėtas! Ką reiškia šios raidės?'}</p>`);tl.querySelectorAll('button').forEach(x=>x.disabled=true)},50)}}))};draw()})},
  cab:()=>{if(S.food||S.fed)return say('Spintelė atidaryta. Daugiau nieko naudingo.');
-  const k=['sun','mn','er','pl','st','card','cell','food'].flatMap(x=>[x,x]).sort(()=>Math.random()-.5);let first=null,busy=false,found=0;
+  const own=L&&L.p&&L.p.length?L.p:null;
+  const k=(own?own.flatMap((x,i)=>[[i,`<em>${esc(x[0])}</em>`],[i,`<em>${esc(x[1])}</em>`]]):['sun','mn','er','pl','st','card','cell','food'].flatMap(x=>[[x,sy(x)],[x,sy(x)]])).map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  const need=k.length/2;let first=null,busy=false,found=0;
   open(`<h2>Pavyzdžių spintelė</h2><p>Spintelė atsidarys, kai surasi visas poras. Atversk po dvi korteles. Įsimink, kas kur slepiasi!</p><div class="mem" id="mm">${k.map((c,i)=>`<button type="button" data-i="${i}" aria-label="Kortelė ${i+1}"><b>?</b></button>`).join('')}</div>`,p=>{
-   p.querySelectorAll('#mm button').forEach(b=>b.addEventListener('click',()=>{if(busy||b.classList.contains('up'))return;const i=+b.dataset.i;b.classList.add('up');b.innerHTML=sy(k[i]);tone(600,.05);
+   p.querySelectorAll('#mm button').forEach(b=>b.addEventListener('click',()=>{if(busy||b.classList.contains('up'))return;const i=+b.dataset.i;b.classList.add('up');b.innerHTML=k[i][1];tone(600,.05);
     if(first===null){first=b;return}const a=first;first=null;
-    if(k[+a.dataset.i]===k[i]){a.classList.add('done');b.classList.add('done');found++;tone(880,.1);if(found===8)setTimeout(()=>{close();yay();S.food=true;reward('food','Kosminė trąša','Spintelėje radai maišelį kosminės trąšos. Kas čia galėtų būti alkanas?')},600)}
-    else{busy=true;setTimeout(()=>{[a,b].forEach(x=>{x.classList.remove('up');x.innerHTML='<b>?</b>'});busy=false},850)}}))})},
- board:()=>open(`<h2>Lenta</h2><p>Kažkas sprendė galvosūkį ir nebaigė:</p><div class="eq">
+    if(k[+a.dataset.i][0]===k[i][0]){a.classList.add('done');b.classList.add('done');found++;tone(880,.1);if(found===need)setTimeout(()=>{close();yay();S.food=true;reward('food','Kosminė trąša','Spintelėje radai maišelį kosminės trąšos. Kas čia galėtų būti alkanas?')},600)}
+    else{busy=true;setTimeout(()=>{[a,b].forEach(x=>{x.classList.remove('up');x.innerHTML='<b>?</b>'});busy=false},own?1500:850)}}))})},
+ board:()=>L?task(2,'Lenta','Šią užduotį išsprendęs atrakinsi seifą:'):open(`<h2>Lenta</h2><p>Kažkas sprendė galvosūkį ir nebaigė:</p><div class="eq">
   <div>${sy('st')}+${sy('st')}+${sy('mn')}= 14</div><div>${sy('st')}×${sy('mn')}= 20</div><div>${sy('pl')}+${sy('mn')}−${sy('st')}= 6</div>
   <div style="background:#ffe8c7">${sy('st')}${sy('mn')}${sy('pl')} = ? ? ?</div></div>`),
  micro:()=>say('Mikroskope – kosminė bakterija. Ji tau pamojavo!'),
  flasks:()=>say('Kolbos burbuliuoja. Gražu, bet kodo čia nėra.'),
  plant:()=>{if(S.fed)return say('Augalas sotus ir laimingas. Jis tau mirkteli.');if(S.food){S.fed=true;S.food=false;yay();render();say('Augalas suėdė trąšą ir atitraukė šakas nuo seifo!')}else say('Ateivių augalas apsivijo seifą ir neleidžia prieiti. Atrodo labai alkanas...')},
- box:()=>!S.fed?say('Seifą apsivijo augalo šakos. Pirma reikia augalą kažkuo nuraminti.'):S.box?say('Seifas jau tuščias.'):lock(3,'547','Seifas','Seife – trijų ratukų spyna.',()=>{S.box=true;S.cell=true;reward('cell','Kuro elementas','Seife radai kuro elementą! Kur nors jis tikrai pravers.')}),
+ box:()=>!S.fed?say('Seifą apsivijo augalo šakos. Pirma reikia augalą kažkuo nuraminti.'):S.box?say('Seifas jau tuščias.'):(L?(...a)=>alock(2,'Seifas','Užduotis parašyta lentoje.',a[4]):lock)(3,'547','Seifas','Seife – trijų ratukų spyna.',()=>{S.box=true;S.cell=true;reward('cell','Kuro elementas','Seife radai kuro elementą! Kur nors jis tikrai pravers.')}),
  space:()=>{if(S.course)return say('Kursas į Žemę jau nustatytas.');
   const G={A1:'er',D1:'mn',E1:'pl',A2:'pl',C2:'er',D2:'er',C3:'er',E3:'pl',A4:'sun',B4:'er',D4:'er',B5:'pl',D5:'er',E5:'er'};
   open(`<h2>Žvaigždėlapis</h2><p>Spausk langelį, kuriame yra Žemė. Kaip ją rasti, rašo kontrolinis sąrašas.</p><div class="map" id="mp"><span></span>${'ABCDE'.split('').map(c=>`<span>${c}</span>`).join('')}
@@ -360,25 +396,34 @@ const ACT={
    p.querySelectorAll('#mp button').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.c==='D4'){S.course=true;close();yay();render();say('Kursas į Žemę nustatytas!')}else{nope();p.querySelector('.msg').textContent=b.dataset.c+' – ne ta vieta. Perskaityk sąrašą dar kartą.';const m=p.querySelector('#mp');m.classList.remove('shake');void m.offsetWidth;m.classList.add('shake')}}))})},
  list:()=>open(`<h2>Skrydžio kontrolinis sąrašas</h2><ol style="font-size:18px;padding-left:1.3em"><li>Įstatyti kuro elementą į energijos lizdą.</li><li>Nustatyti kursą į Žemę žvaigždėlapyje (pro langą). <b>Žemė yra tame pačiame stulpelyje kaip Mėnulis. Žemės eilutėje nėra nė vieno planetos su žiedu.</b></li><li>Įvesti paleidimo slaptažodį – jį rasi ekrane.</li></ol><div class="dots">${sy('mn')} Mėnulis ${sy('pl')} planeta su žiedu</div>`),
  slot:()=>{if(S.powered)return say('Kuro elementas šviečia. Energijos užtenka!');if(S.cell){S.powered=true;S.cell=false;yay();render();say('Įstatei kuro elementą. Pultas atgijo!')}else say('Tuščias lizdas. Čia turėtų tilpti kažkas, kas duoda energijos.')},
- screen:()=>S.powered?open(`<h2>Žinutė ekrane</h2><p>„Paleidimo slaptažodis – mįslės atsakymas:</p><p class="f" style="font-size:22px;text-align:center;margin:14px 0">Nosį turiu, bet neuostau.<br>Uodega mano – iš ugnies.<br>Skrendu ten, kur žvaigždės.“</p><p class="center">Raidės pabiro, bet dvi iš jų čia pateko per klaidą:</p><div class="letters">${[...'ATSEKAOR'].map(c=>`<span>${c}</span>`).join('')}</div>`):say('Ekranas tamsus. Pultui trūksta energijos.'),
- launch:()=>!S.powered?say('Mygtukas nereaguoja. Pultui trūksta energijos.'):!S.course?say('Kursas nenustatytas! Pažiūrėk į kontrolinį sąrašą.'):wlock('RAKETA','Paleidimo spyna','Įvesk slaptažodį ir paleisk kapsulę.',win)
+ screen:()=>S.powered&&L?task(3,'Žinutė ekrane','Šios užduoties atsakymas – paleidimo slaptažodis:'):S.powered?open(`<h2>Žinutė ekrane</h2><p>„Paleidimo slaptažodis – mįslės atsakymas:</p><p class="f" style="font-size:22px;text-align:center;margin:14px 0">Nosį turiu, bet neuostau.<br>Uodega mano – iš ugnies.<br>Skrendu ten, kur žvaigždės.“</p><p class="center">Raidės pabiro, bet dvi iš jų čia pateko per klaidą:</p><div class="letters">${[...'ATSEKAOR'].map(c=>`<span>${c}</span>`).join('')}</div>`):say('Ekranas tamsus. Pultui trūksta energijos.'),
+ launch:()=>!S.powered?say('Mygtukas nereaguoja. Pultui trūksta energijos.'):!S.course?say('Kursas nenustatytas! Pažiūrėk į kontrolinį sąrašą.'):L?alock(3,'Paleidimo spyna','Užduotis parašyta ekrane.',win):wlock('RAKETA','Paleidimo spyna','Įvesk slaptažodį ir paleisk kapsulę.',win)
 };
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const junk=t=>say(`Apžiūrėjai: ${t} nieko naudingo nėra.`);
+const task=(i,h,t)=>open(`<h2>${h}</h2><p>${t}</p><p class="tsk">${esc(L.q[i].k)}</p>`);
+const nrm=t=>String(t).trim().toUpperCase().replace(/\s+/g,' ').replace(/(\d),(\d)/g,'$1.$2').replace(/[.!?]+$/,'');
+function miss(el){S.wrong++;report();nope();el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+function alock(i,title,txt,ok){const good=String(L.q[i].a).split('|').map(nrm);
+ open(`<h2>${title}</h2><p>${txt}</p><form id="wf"><input class="word own" id="wi" maxlength="80" autocomplete="off" aria-label="Atsakymas"><div class="center"><button class="btn">Atrakinti</button></div></form>`,p=>p.querySelector('#wf').addEventListener('submit',e=>{e.preventDefault();const w=p.querySelector('#wi');if(good.includes(nrm(w.value))){close();yay();ok()}else{miss(w);w.select()}}))}
+const GEN=[['Stalčiaus užduotis parašyta raštelyje ant sienos.','Paveikslo dalis reikia pasukti. Kitoje jo pusėje – durų užduotis.'],['Augalas alkanas. Trąša yra spintelėje: surask visas poras.','Seifo užduotis parašyta lentoje.'],['Kuro elementas iš seifo tinka į energijos lizdą. Žvaigždėlapis atsidaro paspaudus langą, o Žemė yra langelyje D4.','Paleidimo užduotis parašyta ekrane.']];
+const hintsOf=n=>L?[...GEN[n],...(n===0?[0,1]:n===1?[2]:[3]).filter(i=>L.q[i].h).map(i=>`${['Stalčius','Durys','Seifas','Paleidimas'][i]}: ${esc(L.q[i].h)}`)]:ROOMS[n].hints;
 const sy=id=>`<svg viewBox="0 0 40 40"><use href="#${id}"/></svg>`;
 
 /* ---------- UI helpers ---------- */
-let tt,TL=null;
+let tt;
 function say(t){const e=$('#toast');e.textContent=t;e.classList.add('on');pop();clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3600)}
 function open(html,after){const m=$('#modal'),p=$('#pop');p.innerHTML=`<button class="x" type="button" aria-label="Uždaryti">×</button>`+html;m.hidden=false;pop();
  p.querySelector('.x').addEventListener('click',close);if(after)after(p);const f=p.querySelector('input,.dial button,.btn,.x');if(f)f.focus()}
-function close(){$('#modal').hidden=true;if(TL&&$('#prB')){$('#pop').innerHTML='';TL.then(M=>M.endTemporary()).catch(()=>{})}}
+function close(){$('#modal').hidden=true;}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)close()});
 function lock(n,ans,title,txt,ok){const v=Array(n).fill(0);
  open(`<h2>${title}</h2><p>${txt}</p><div class="dials">${v.map((_,i)=>`<div class="dial"><button type="button" data-d="${i}" data-s="1" aria-label="Didinti">▲</button><output id="d${i}">0</output><button type="button" data-d="${i}" data-s="-1" aria-label="Mažinti">▼</button></div>`).join('')}</div><div class="center"><button class="btn" type="button" id="unl">Atrakinti</button></div>`,p=>{
   p.querySelectorAll('[data-d]').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.d;v[i]=(v[i]+ +b.dataset.s+10)%10;p.querySelector('#d'+i).textContent=v[i];tone(500+v[i]*30,.04)}));
-  p.querySelector('#unl').addEventListener('click',()=>{if(v.join('')===ans){close();yay();ok()}else{nope();const d=p.querySelector('.dials');d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake')}})})}
+  p.querySelector('#unl').addEventListener('click',()=>{if(v.join('')===ans){close();yay();ok()}else miss(p.querySelector('.dials'))})})}
 function wlock(ans,title,txt,ok){open(`<h2>${title}</h2><p>${txt}</p><form id="wf"><input class="word" id="wi" maxlength="8" autocomplete="off" aria-label="Slaptažodis"><div class="center"><button class="btn">Paleisti</button></div></form>`,p=>{
- p.querySelector('#wf').addEventListener('submit',e=>{e.preventDefault();const i=p.querySelector('#wi');if(i.value.trim().toUpperCase()===ans){close();ok()}else{nope();i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake');i.select()}})})}
+ p.querySelector('#wf').addEventListener('submit',e=>{e.preventDefault();const i=p.querySelector('#wi');if(i.value.trim().toUpperCase()===ans){close();ok()}else{miss(i);i.select()}})})}
 function reward(icon,name,txt){render();setTimeout(()=>open(`<h2>Radai: ${name}!</h2><div class="pic"><svg viewBox="0 0 44 44"><use href="#${icon}"/></svg></div><p class="center">${txt}</p><div class="center"><button class="btn" type="button" id="okB">Į krepšelį</button></div>`,p=>p.querySelector('#okB').addEventListener('click',close)),250)}
 
 /* ---------- game flow ---------- */
@@ -388,40 +433,103 @@ function marks(){const svg=$('#scene');svg.querySelectorAll('.mk').forEach(m=>m.
 function render(){const r=ROOMS[S.sc],svg=$('#scene');svg.innerHTML=r.draw();svg.setAttribute('aria-label',r.name);$('#chip').textContent=`${S.sc+1} / 3 · ${r.name}`;
  svg.querySelectorAll('.hs').forEach(g=>{const f=()=>ACT[g.dataset.h]();g.addEventListener('click',f);g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}})});
  marks();$('#navL').hidden=S.sc===0;$('#navR').hidden=!((S.sc===0&&S.cardUsed)||S.sc===1);
- $('#slots').innerHTML=ITEMS.map(([k,n])=>`<div class="slot ${S[k]?'got':''}" title="${n}">${S[k]?sy(k):''}</div>`).join('')}
+ $('#slots').innerHTML=ITEMS.map(([k,n])=>`<div class="slot ${S[k]?'got':''}" title="${n}">${S[k]?sy(k):''}</div>`).join('');report()}
 const panMid=()=>{const p=$('#pan');p.scrollLeft=(p.scrollWidth-p.clientWidth)/2};
 const narrow=()=>{const p=$('#pan');return p.scrollWidth>p.clientWidth+4};
 function go(n){const st=$('#stage');st.classList.add('fade');tone(300,.15);setTimeout(()=>{S.sc=n;render();panMid();st.classList.remove('fade');say(['Tu kajutėje. Apsidairyk!','Laboratorija. Kažkas čia sprendė galvosūkį...','Valdymo kabina! Iki laisvės – vienas žingsnis.'][n])},300)}
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 const secs=()=>Math.floor((Date.now()-S.t0)/1000);
-function start(){const rr=Array(16).fill(0).map(()=>1+Math.floor(Math.random()*3));Object.assign(S,{sc:0,card:false,cardUsed:false,drawer:false,cell:false,box:false,powered:false,food:false,fed:false,course:false,rot:rr,picDone:false,hints:0,hl:[0,0,0],t0:Date.now()});
- clearInterval(S.timer);S.timer=setInterval(()=>$('#clock').textContent=fmt(secs()),1000);$('#clock').textContent='0:00';
- $('#v-intro').hidden=true;$('#v-win').hidden=true;$('#v-game').hidden=false;render();panMid();say(narrow()?'Braukite kambarį pirštu į šonus – jis platesnis už ekraną!':'Tu kajutėje. Apsidairyk ir spausk daiktus!')}
-function win(){clearInterval(S.timer);yay();setTimeout(()=>tone(1046,.5),400);$('#wTime').textContent=fmt(secs());$('#wHints').textContent=S.hints;$('#v-game').hidden=true;$('#v-win').hidden=false;window.scrollTo(0,0)}
+function start(){const rr=Array(16).fill(0).map(()=>1+Math.floor(Math.random()*3));$('#picT').setAttribute('display',L?'none':'inline');Object.assign(S,{end:'',sc:0,card:false,cardUsed:false,drawer:false,cell:false,box:false,powered:false,food:false,fed:false,course:false,rot:rr,picDone:false,wrong:0,hints:0,hl:[0,0,0],t0:Date.now()});
+ runClock();
+ view('game');$('#stopT').hidden=!TEST;render();panMid();say(narrow()?'Braukite kambarį pirštu į šonus – jis platesnis už ekraną!':'Tu kajutėje. Apsidairyk ir spausk daiktus!')}
+function view(v){['intro','game','win','teach'].forEach(k=>$('#v-'+k).hidden=k!==v);window.scrollTo(0,0)}
+function runClock(){clearInterval(S.timer);const lim=L&&L.min?L.min*60:0,tick=()=>{const s=secs();$('#clock').textContent=fmt(lim?Math.max(0,lim-s):s);if(lim&&s>=lim)timeUp()};S.timer=setInterval(tick,1000);tick()}
+function timeUp(){clearInterval(S.timer);close();nope();S.end='time';report();ending('Laikas baigėsi',`Kapsulė nepakilo, bet atrakinai ${steps()} iš 7 žingsnių.`)}
+function ending(h,t){$('#wH').textContent=h;$('#wP').textContent=t;$('#wTime').textContent=fmt(secs());$('#wHints').textContent=S.hints;$('#againB').textContent=TEST?'Grįžti į mokytojo langą':'Žaisti dar kartą';view('win')}
+const steps=()=>[S.drawer,S.cardUsed,S.food||S.fed,S.box,S.powered,S.course,S.end==='win'].filter(Boolean).length;
+function win(){clearInterval(S.timer);S.end='win';report();yay();setTimeout(()=>tone(1046,.5),400);ending('Kapsulė paleista!','Jūs pabėgote iš stoties Aurora ir skrendate namo. Šaunuoliai!')}
+
+/* ---------- pamokos kodas ir stebėjimas („Prakeikto serverio“ Firebase duomenų bazė) ---------- */
+const DBU='https://prakeiktas-serveris-default-rtdb.europe-west1.firebasedatabase.app/sessions/';
+const req=(m,p,b)=>fetch(DBU+p+'.json',{method:m,headers:{'Content-Type':'application/json'},body:b===undefined?undefined:JSON.stringify(b)}).then(r=>r.ok?r.json():Promise.reject(r.status));
+const rnd=(n,al)=>Array.from(crypto.getRandomValues(new Uint8Array(n)),x=>al[x%al.length]).join('');
+const jget=(st,k)=>{try{return JSON.parse(st.getItem(k)||'null')}catch{return null}},jset=(st,k,v)=>{try{v==null?st.removeItem(k):st.setItem(k,JSON.stringify(v));return true}catch{return false}};
+const forget=()=>jset(sessionStorage,'aurora-join',null);
+let beat=null,seenB=0;
+function report(){if(!ME)return;const{timer,...st}=S;jset(sessionStorage,'aurora-join',{ME,L,S:st,seenB});
+ req('PATCH',`${ME.code}/students/${ME.id}`,{nick:ME.nick,lastSeen:Date.now(),room:S.sc+1,step:steps(),hints:S.hints,wrong:S.wrong,startedAt:S.t0,status:S.end||'playing',time:secs()}).catch(()=>{})}
+function listen(){clearInterval(beat);beat=setInterval(()=>{if(!ME)return clearInterval(beat);
+ req('GET',ME.code+'/meta').then(m=>{if(!ME)return;if(!m){ME=null;forget();return say('Mokytojas baigė pamoką. Gali žaisti toliau.')}
+  if(!S.end)req('PATCH',`${ME.code}/students/${ME.id}`,{lastSeen:Date.now()}).catch(()=>{});
+  if(m.broadcast&&m.broadcast.ts>seenB){seenB=m.broadcast.ts;open(`<h2>Mokytojo žinutė</h2><p class="tsk">${esc(m.broadcast.text)}</p>`)}}).catch(()=>{})},5000)}
+const valid=l=>l&&Array.isArray(l.q)&&l.q.length===4&&l.q.every(x=>x&&x.k&&x.a);
+$('#joinF').addEventListener('submit',async e=>{e.preventDefault();const c=$('#jc').value.trim().toUpperCase(),n=$('#jn').value.trim(),E=t=>$('#joinE').textContent=t;
+ if(!/^[A-Z0-9]{6}$/.test(c)||!n)return E('Įrašyk 6 ženklų kodą ir slapyvardį.');E('Jungiamasi');
+ try{const m=await req('GET',c+'/meta');if(!m)return E('Tokio kodo nėra.');if(m.game!=='aurora')return E('Šis kodas skirtas kitam žaidimui.');
+  L=valid(m.lvl)?m.lvl:null;TEST=false;seenB=m.broadcast?m.broadcast.ts:0;ME={code:c,nick:n,id:rnd(10,'abcdefghijkmnpqrstuvwxyz23456789')};E('');start();listen();intro()}catch(x){console.error(x);E('Nepavyko prisijungti. Patikrink internetą.')}});
+const intro=()=>{if(L)open(`<h2>${esc(L.t)}</h2>${L.s?`<p style="white-space:pre-wrap">${esc(L.s)}</p>`:''}<p>Apžiūrėk kambarius, surask užduotis ir atrakink spynas.${L.min?` Laikas: ${+L.min} min.`:''}</p><div class="center"><button class="btn" type="button" id="goB">Pradėti</button></div>`,p=>p.querySelector('#goB').addEventListener('click',close))};
 
 /* ---------- mokytojo langas (paskyra kaip „Serverio įsilaužime“) ---------- */
+let TL=null,LV=jget(localStorage,'aurora-lygiai')||[],edit=null,tcode=jget(localStorage,'aurora-kodas')||'',poll=null;
 const login=()=>TL??=import('../../mokytojas.js').catch(e=>{TL=null;throw e});
-function jump(n){start();Object.assign(S,n>0?{drawer:true,cardUsed:true,picDone:true,rot:Array(16).fill(0)}:{},n>1?{fed:true,box:true,cell:true}:{});close();if(n)go(n)}
-function teacher(st){open(`<h2>Mokytojo langas</h2><p id="who"></p>
- <h3>Atidaryti kambarį</h3><div class="trow"><button class="btn alt" type="button" data-j="0">Kajutė</button><button class="btn alt" type="button" data-j="1">Laboratorija</button><button class="btn alt" type="button" data-j="2">Valdymo kabina</button></div>
- <h3>Kaip vesti pamoką</h3><ol class="ans"><li>Suskirstyk klasę į grupes po 2–4, kiekvienai reikia vieno įrenginio.</li><li>Paprašyk užuominas rašytis ant lapo. Lemputę spausti tik tada, kai grupė užstringa.</li><li>Jei grupė atsilieka, atidaryk jai kitą kambarį šiame lange.</li><li>Pabaigoje palyginkite laiką bei užuominų skaičių ir aptarkite, kuri užduotis buvo sunkiausia.</li></ol>
- <h3>Atsakymai</h3><p><b>Kajutė</b></p><ul class="ans"><li>Stalčius: 725. Puodelis 4 × 4 − 9 = 7, mėlyna knyga 36 : 9 − 2 = 2, kamuolys (20 − 5) : 3 = 5.</li><li>Durys: 1969. Paveiksle užrašyta MCMLXIX.</li></ul>
- <p><b>Laboratorija</b></p><ul class="ans"><li>Spintelė: surasti 8 poras, tada trąšą duoti augalui.</li><li>Seifas: 547. Žvaigždė 5, mėnulis 4, planeta 7.</li></ul>
- <p><b>Valdymo kabina</b></p><ul class="ans"><li>Kuro elementą įstatyti į energijos lizdą.</li><li>Žemė žvaigždėlapyje: D4.</li><li>Paleidimo slaptažodis: RAKETA.</li></ul>
- <div class="trow"><button class="btn" type="button" id="prB">Spausdinti</button><button class="btn alt" type="button" id="outB">Atsijungti</button></div>`,p=>{
-  p.querySelector('#who').textContent=st.email+(st.until?` · pilna versija iki ${st.until.toLocaleDateString('lt-LT')}`:'');
-  p.querySelectorAll('[data-j]').forEach(b=>b.addEventListener('click',()=>jump(+b.dataset.j)));
-  p.querySelector('#prB').addEventListener('click',()=>window.print());
-  p.querySelector('#outB').addEventListener('click',()=>{login().then(M=>M.teacherLogout()).catch(()=>{});close()})})}
+const saveLV=()=>jset(localStorage,'aurora-lygiai',LV);
+const msg=t=>$('#lvE').textContent=t;
+function backT(){clearInterval(S.timer);close();TEST=false;L=null;view('teach')}
+function jump(l,n){L=l;ME=null;forget();TEST=true;start();if(n>0)Object.assign(S,{drawer:true,cardUsed:true,picDone:true,rot:Array(16).fill(0)});if(n>1)Object.assign(S,{fed:true,box:true,cell:true});if(n)go(n);else intro()}
+function teacher(st){view('teach');$('#who').textContent=st.email+(st.until?` · pilna versija iki ${st.until.toLocaleDateString('lt-LT')}`:'');list();live();clearInterval(poll);poll=setInterval(()=>{if(!$('#v-teach').hidden)live()},3000)}
+function btn(t,f,c='alt'){const b=document.createElement('button');b.type='button';b.className='btn '+c;b.textContent=t;b.addEventListener('click',()=>f(b));return b}
+function list(){const box=$('#lvls');box.replaceChildren();
+ const row=(name,...bs)=>{const d=document.createElement('div'),b=document.createElement('b'),t=document.createElement('div');d.className='lv';t.className='trow';t.style.margin=0;b.textContent=name;t.append(...bs);d.append(b,t);box.append(d)};
+ row('Pradinis lygis',btn('Kajutė',()=>jump(null,0)),btn('Laboratorija',()=>jump(null,1)),btn('Valdymo kabina',()=>jump(null,2)),btn('Duoti mokiniams',b=>give(null,b),''));
+ LV.forEach((l,i)=>row(l.t,btn('Redaguoti',()=>editor(l,i)),btn('Išbandyti',()=>jump(l,0)),btn('Kopijuoti',()=>{LV.splice(i+1,0,{...JSON.parse(JSON.stringify(l)),t:(l.t+' (kopija)').slice(0,60)});saveLV();list()}),
+  btn('Ištrinti',b=>{if(!b.dataset.s){b.dataset.s=1;b.textContent='Tikrai?';return}LV.splice(i,1);saveLV();list()}),btn('Duoti mokiniams',b=>give(l,b),'')))}
+async function give(l,b){if(tcode&&!b.dataset.s){b.dataset.s=1;b.textContent='Baigti dabartinę pamoką ir duoti?';return}
+ b.disabled=true;try{const c=rnd(6,'ABCDEFGHJKLMNPQRSTUVWXYZ23456789');await req('PUT',c+'/meta',{created:Date.now(),game:'aurora',name:l?l.t:'Pradinis lygis',lvl:l});if(tcode)req('DELETE',tcode).catch(()=>{});
+  tcode=c;jset(localStorage,'aurora-kodas',c);last='';msg('');await live();$('#liveC').scrollIntoView({behavior:'smooth'})}catch(x){console.error(x);msg('Kodo sukurti nepavyko. Patikrink internetą.')}list()}
+let last='';
+async function live(){const H=$('#liveH'),T=$('#liveT');$('#bcF').hidden=!tcode;
+ if(!tcode){H.innerHTML='<p>Prie lygio paspausk „Duoti mokiniams“ ir gausi pamokos kodą.</p>';T.innerHTML='';return}
+ let d;try{d=await req('GET',tcode)}catch{return}
+ if(!d||!d.meta){tcode='';jset(localStorage,'aurora-kodas',null);return live()}
+ if(last!==tcode){last=tcode;const u=location.origin+location.pathname.replace(/index\.html$/,'')+'#'+tcode;H.innerHTML=`<p>${esc(d.meta.name)}. Mokiniai atidaro „Aurorą“ ir įveda kodą:</p><div class="code">${tcode}</div><p style="overflow-wrap:anywhere">Arba duok nuorodą: <a href="${esc(u)}">${esc(u)}</a></p>`}
+ const st=Object.values(d.students||{}).filter(x=>x&&x.nick).sort((a,b)=>String(a.nick).localeCompare(String(b.nick),'lt')),R=['','Kajutė','Laboratorija','Valdymo kabina'];
+ T.innerHTML=st.length?`<table><tr><th>Mokinys</th><th>Būsena</th><th>Žingsniai</th><th>Klaidos</th><th>Užuominos</th><th>Laikas</th></tr>${st.map(x=>`<tr><td>${esc(x.nick)}</td><td>${x.status==='win'?'Pabėgo':x.status==='time'?'Baigėsi laikas':Date.now()-x.lastSeen>25000?'Neprisijungęs':R[+x.room]||''}</td><td>${+x.step||0} iš 7</td><td>${+x.wrong||0}</td><td>${+x.hints||0}</td><td>${fmt(x.status==='playing'?Math.max(0,Math.floor((x.lastSeen-x.startedAt)/1000)):+x.time||0)}</td></tr>`).join('')}</table>`:'<p>Kol kas niekas neprisijungė.</p>'}
+$('#bcF').addEventListener('submit',async e=>{e.preventDefault();const t=$('#bcI').value.trim();if(!t||!tcode)return;try{await req('PATCH',tcode+'/meta',{broadcast:{text:t,ts:Date.now()}});$('#bcI').value=''}catch{msg('Žinutės išsiųsti nepavyko.')}});
+$('#endL').addEventListener('click',async e=>{const b=e.currentTarget;if(!b.dataset.s){b.dataset.s=1;b.textContent='Tikrai baigti ir ištrinti rezultatus?';setTimeout(()=>{delete b.dataset.s;b.textContent='Baigti pamoką'},4000);return}
+ try{await req('DELETE',tcode);tcode='';jset(localStorage,'aurora-kodas',null);last='';live()}catch{msg('Pamokos baigti nepavyko.')}});
+$('#opF').addEventListener('submit',async e=>{e.preventDefault();const c=$('#opI').value.trim().toUpperCase();if(!/^[A-Z0-9]{6}$/.test(c))return msg('Kodą sudaro 6 ženklai.');
+ try{const m=await req('GET',c+'/meta');if(!m||m.game!=='aurora'||!valid(m.lvl))return msg('Pagal šį kodą savo lygio neradau.');LV.push(m.lvl);saveLV();list();msg(`Pridėta: ${m.lvl.t}`)}catch{msg('Nepavyko atidaryti. Patikrink internetą.')}});
+const Q=[['Stalčius','raštelyje ant sienos'],['Durys','kitoje paveikslo pusėje'],['Seifas','lentoje'],['Paleidimas','valdymo kabinos ekrane']];
+$('#eQ').innerHTML=Q.map(([n,w],i)=>`<fieldset><legend>${n}</legend><label>Užduotis (mokinys ją ras ${w})<textarea id="k${i}" maxlength="400"></textarea></label><label>Atsakymas (jei tinka keli, atskirk ženklu |)<input id="a${i}" maxlength="120" autocomplete="off"></label><label>Užuomina (nebūtina)<input id="h${i}" maxlength="200" autocomplete="off"></label></fieldset>`).join('');
+function editor(l,i){edit=i;$('#eT').value=l?l.t:'';$('#eS').value=l&&l.s||'';$('#eM').value=l&&l.min||0;Q.forEach((_,j)=>{const q=l?l.q[j]:{};['k','a','h'].forEach(x=>$('#'+x+j).value=q[x]||'')});$('#eP').value=(l&&l.p||[]).map(x=>x.join(' = ')).join('\n');$('#edE').textContent='';$('#edF').hidden=false;$('#edF').scrollIntoView({behavior:'smooth'});$('#eT').focus({preventScroll:true})}
+$('#newL').addEventListener('click',()=>editor(null,-1));$('#edX').addEventListener('click',()=>$('#edF').hidden=true);
+$('#edF').noValidate=true;
+$('#edF').addEventListener('submit',e=>{e.preventDefault();const E=t=>$('#edE').textContent=t,v=i=>$('#'+i).value.trim();
+ const q=Q.map((_,j)=>({k:v('k'+j),a:v('a'+j),h:v('h'+j)})),bad=q.findIndex(x=>!x.k||!x.a.replace(/[|\s]/g,''));
+ if(!v('eT'))return E('Įrašyk lygio pavadinimą.');if(bad>=0)return E(`${Q[bad][0]}: įrašyk užduotį ir atsakymą.`);
+ q.forEach(x=>x.a=x.a.split('|').map(y=>y.trim()).filter(Boolean).join('|'));
+ const rows=v('eP').split('\n').map(x=>x.trim()).filter(Boolean),p=rows.map(x=>{const i=x.indexOf('=');return i<0?['','']:[x.slice(0,i).trim().slice(0,40),x.slice(i+1).trim().slice(0,40)]});
+ if(rows.length&&(p.some(x=>!x[0]||!x[1])||p.length<4||p.length>8))return E('Poros: reikia nuo 4 iki 8 eilučių, kiekvienoje po ženklą =.');
+ const m=Math.round(+v('eM')||0);if(m<0||m>120)return E('Laikas turi būti nuo 0 iki 120 minučių.');
+ const l={t:v('eT'),s:v('eS'),min:m,q,p:p.length?p:null};edit>=0?LV[edit]=l:LV.push(l);const ok=saveLV();$('#edF').hidden=true;list();msg(ok?`Išsaugota: ${l.t}`:'Naršyklė neleido išsaugoti. Lygis dings uždarius puslapį.');$('#lvls').scrollIntoView({behavior:'smooth'})});
+$('#ans').innerHTML=`<ul class="ans"><li><b>Stalčius: 725.</b> Puodelis 4 × 4 − 9 = 7, mėlyna knyga 36 : 9 − 2 = 2, kamuolys (20 − 5) : 3 = 5.</li><li><b>Durys: 1969.</b> Paveiksle užrašyta MCMLXIX.</li><li><b>Spintelė:</b> surasti 8 poras, tada trąšą duoti augalui.</li><li><b>Seifas: 547.</b> Žvaigždė 5, mėnulis 4, planeta 7.</li><li><b>Žvaigždėlapis: D4.</b> Prieš tai kuro elementą įstatyti į energijos lizdą.</li><li><b>Paleidimas: RAKETA.</b></li></ul><h3>Kaip vesti pamoką</h3><ol class="ans"><li>Suskirstyk klasę į grupes po 2–4, kiekvienai reikia vieno įrenginio.</li><li>Duok pamokos kodą ir stebėk, kuriame kambaryje kuri grupė.</li><li>Lemputę spausti tik tada, kai grupė užstringa.</li><li>Pabaigoje palyginkite laiką, klaidas bei užuominas ir aptarkite sunkiausią užduotį.</li></ol><div class="trow"><button class="btn alt" type="button" id="prB">Spausdinti</button></div>`;
+$('#prB').addEventListener('click',()=>window.print());
+const leaveT=()=>{clearInterval(poll);view('intro')};
+$('#clT').addEventListener('click',()=>{leaveT();login().then(M=>M.endTemporary()).catch(()=>{})});
+$('#outB').addEventListener('click',()=>{leaveT();login().then(M=>M.teacherLogout()).catch(()=>{})});
 $('#teachB').addEventListener('click',async()=>{$('#teachE').textContent='';try{const st=await (await login()).teacherLogin();if(st)teacher(st)}catch(e){console.error(e);$('#teachE').textContent='Prisijungimas nepasiekiamas. Patikrink internetą.'}});
 
-$('#startB').addEventListener('click',start);
-$('#againB').addEventListener('click',start);
+$('#startB').addEventListener('click',()=>{L=null;ME=null;TEST=false;forget();start()});
+$('#againB').addEventListener('click',()=>TEST?backT():start());
+$('#stopT').addEventListener('click',backT);
 $('#navL').addEventListener('click',()=>go(S.sc-1));
 $('#navR').addEventListener('click',()=>go(S.sc+1));
 $('#hsB').addEventListener('click',()=>{const on=$('#stage').classList.toggle('show');$('#hsB').setAttribute('aria-pressed',on);marks()});
-$('#hintB').addEventListener('click',()=>{const r=ROOMS[S.sc],k=S.hl[S.sc];const n=Math.min(k,r.hints.length-1);if(k<r.hints.length){S.hl[S.sc]++;S.hints++}
- open(`<h2>Užuomina ${n+1} iš ${r.hints.length}</h2><p style="font-size:19px">${r.hints[n]}</p>${n+1<r.hints.length?'<p style="color:#6b7590">Spausk lemputę dar kartą, jei reikia daugiau pagalbos.</p>':''}`)});
+$('#hintB').addEventListener('click',()=>{const H=hintsOf(S.sc),k=S.hl[S.sc];const n=Math.min(k,H.length-1);if(k<H.length){S.hl[S.sc]++;S.hints++;report()}
+ open(`<h2>Užuomina ${n+1} iš ${H.length}</h2><p style="font-size:19px">${H[n]}</p>${n+1<H.length?'<p style="color:#6b7590">Spausk lemputę dar kartą, jei reikia daugiau pagalbos.</p>':''}`)});
+const old=jget(sessionStorage,'aurora-join'),hc=location.hash.slice(1).toUpperCase();
+if(old&&old.ME&&!old.S.end&&(!hc||hc===old.ME.code)){ME=old.ME;L=old.L;seenB=old.seenB||0;Object.assign(S,old.S);$('#picT').setAttribute('display',L?'none':'inline');view('game');runClock();if(!S.end)render();listen()}
+else if(/^[A-Z0-9]{6}$/.test(hc)){$('#jc').value=hc;$('#jn').focus()}
 }
 </script>
 </body>
