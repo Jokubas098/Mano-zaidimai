@@ -97,6 +97,9 @@ button:focus-visible,input:focus-visible,.hs:focus-visible{outline:4px solid var
 .map svg{width:80%;height:80%}
 .letters{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
 .letters span{width:46px;height:52px;border-radius:12px;background:var(--gr);color:#fff;display:grid;place-items:center;font-family:Fredoka;font-size:28px;font-weight:700}
+.ans{padding-left:1.2em;margin:.3em 0 1em}.ans li{margin-bottom:4px}
+.trow{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.trow .btn{font-size:16px;min-height:44px;padding:8px 18px}
+@media print{body{background:#fff}main>section,.trow,.x{display:none!important}.modal{position:static;background:none;display:block;padding:0}.pop{box-shadow:none;max-height:none;width:100%;overflow:visible;animation:none}}
 .shake{animation:sh .4s}
 @keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;background:#fff;border-radius:32px;padding:clamp(20px,4vw,44px);box-shadow:0 12px 0 #e0b98a}
@@ -155,6 +158,8 @@ button:focus-visible,input:focus-visible,.hs:focus-visible{outline:4px solid var
    <p>Apžiūrėkite kambarius, spauskite daiktus, ieškokite užuominų ir atrakinkite spynas. Paskutinis žingsnis – paleisti gelbėjimo kapsulę.</p>
    <p style="color:#6b7590;font-size:15px">Patarimas: jei užstrigote, spauskite lemputę. Akis parodo visus daiktus, kuriuos galima spausti.</p>
    <button class="btn" id="startB" type="button" style="margin-top:12px">Pradėti nuotykį</button>
+   <button class="btn alt" id="teachB" type="button" style="margin-top:12px">Mokytojams</button>
+   <p id="teachE" role="status" style="font-size:15px"></p>
   </div>
   <svg viewBox="0 0 300 300" aria-hidden="true">
    <circle cx="150" cy="150" r="140" fill="#1d2740"/>
@@ -361,11 +366,11 @@ const ACT={
 const sy=id=>`<svg viewBox="0 0 40 40"><use href="#${id}"/></svg>`;
 
 /* ---------- UI helpers ---------- */
-let tt;
+let tt,TL=null;
 function say(t){const e=$('#toast');e.textContent=t;e.classList.add('on');pop();clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),3600)}
 function open(html,after){const m=$('#modal'),p=$('#pop');p.innerHTML=`<button class="x" type="button" aria-label="Uždaryti">×</button>`+html;m.hidden=false;pop();
  p.querySelector('.x').addEventListener('click',close);if(after)after(p);const f=p.querySelector('input,.dial button,.btn,.x');if(f)f.focus()}
-function close(){$('#modal').hidden=true}
+function close(){$('#modal').hidden=true;if(TL&&$('#prB')){$('#pop').innerHTML='';TL.then(M=>M.endTemporary()).catch(()=>{})}}
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden)close()});
 function lock(n,ans,title,txt,ok){const v=Array(n).fill(0);
@@ -393,6 +398,22 @@ function start(){const rr=Array(16).fill(0).map(()=>1+Math.floor(Math.random()*3
  clearInterval(S.timer);S.timer=setInterval(()=>$('#clock').textContent=fmt(secs()),1000);$('#clock').textContent='0:00';
  $('#v-intro').hidden=true;$('#v-win').hidden=true;$('#v-game').hidden=false;render();panMid();say(narrow()?'Braukite kambarį pirštu į šonus – jis platesnis už ekraną!':'Tu kajutėje. Apsidairyk ir spausk daiktus!')}
 function win(){clearInterval(S.timer);yay();setTimeout(()=>tone(1046,.5),400);$('#wTime').textContent=fmt(secs());$('#wHints').textContent=S.hints;$('#v-game').hidden=true;$('#v-win').hidden=false;window.scrollTo(0,0)}
+
+/* ---------- mokytojo langas (paskyra kaip „Serverio įsilaužime“) ---------- */
+const login=()=>TL??=import('../../mokytojas.js').catch(e=>{TL=null;throw e});
+function jump(n){start();Object.assign(S,n>0?{drawer:true,cardUsed:true,picDone:true,rot:Array(16).fill(0)}:{},n>1?{fed:true,box:true,cell:true}:{});close();if(n)go(n)}
+function teacher(st){open(`<h2>Mokytojo langas</h2><p id="who"></p>
+ <h3>Atidaryti kambarį</h3><div class="trow"><button class="btn alt" type="button" data-j="0">Kajutė</button><button class="btn alt" type="button" data-j="1">Laboratorija</button><button class="btn alt" type="button" data-j="2">Valdymo kabina</button></div>
+ <h3>Kaip vesti pamoką</h3><ol class="ans"><li>Suskirstyk klasę į grupes po 2–4, kiekvienai reikia vieno įrenginio.</li><li>Paprašyk užuominas rašytis ant lapo. Lemputę spausti tik tada, kai grupė užstringa.</li><li>Jei grupė atsilieka, atidaryk jai kitą kambarį šiame lange.</li><li>Pabaigoje palyginkite laiką bei užuominų skaičių ir aptarkite, kuri užduotis buvo sunkiausia.</li></ol>
+ <h3>Atsakymai</h3><p><b>Kajutė</b></p><ul class="ans"><li>Stalčius: 725. Puodelis 4 × 4 − 9 = 7, mėlyna knyga 36 : 9 − 2 = 2, kamuolys (20 − 5) : 3 = 5.</li><li>Durys: 1969. Paveiksle užrašyta MCMLXIX.</li></ul>
+ <p><b>Laboratorija</b></p><ul class="ans"><li>Spintelė: surasti 8 poras, tada trąšą duoti augalui.</li><li>Seifas: 547. Žvaigždė 5, mėnulis 4, planeta 7.</li></ul>
+ <p><b>Valdymo kabina</b></p><ul class="ans"><li>Kuro elementą įstatyti į energijos lizdą.</li><li>Žemė žvaigždėlapyje: D4.</li><li>Paleidimo slaptažodis: RAKETA.</li></ul>
+ <div class="trow"><button class="btn" type="button" id="prB">Spausdinti</button><button class="btn alt" type="button" id="outB">Atsijungti</button></div>`,p=>{
+  p.querySelector('#who').textContent=st.email+(st.until?` · pilna versija iki ${st.until.toLocaleDateString('lt-LT')}`:'');
+  p.querySelectorAll('[data-j]').forEach(b=>b.addEventListener('click',()=>jump(+b.dataset.j)));
+  p.querySelector('#prB').addEventListener('click',()=>window.print());
+  p.querySelector('#outB').addEventListener('click',()=>{login().then(M=>M.teacherLogout()).catch(()=>{});close()})})}
+$('#teachB').addEventListener('click',async()=>{$('#teachE').textContent='';try{const st=await (await login()).teacherLogin();if(st)teacher(st)}catch(e){console.error(e);$('#teachE').textContent='Prisijungimas nepasiekiamas. Patikrink internetą.'}});
 
 $('#startB').addEventListener('click',start);
 $('#againB').addEventListener('click',start);
