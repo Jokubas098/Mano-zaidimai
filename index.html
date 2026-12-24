@@ -186,7 +186,7 @@ dialog small{font-size:14px;color:var(--soft)}
     <h2 id="askT">Ko nori?</h2>
     <div class="kinds" id="kinds" role="group" aria-label="Prašymo tipas"></div>
     <p id="kindP"></p>
-    <label>Vardas<input id="fName" maxlength="80" autocomplete="name"></label>
+    <label><span id="nameL">Vardas</span><input id="fName" maxlength="80" autocomplete="name"></label>
     <div id="fields"></div>
     <div class="trap" aria-hidden="true"><input id="fWeb" tabindex="-1" autocomplete="off"></div>
     <small>Išsiuntęs gausi kodą, su kuriuo galėsime susirašinėti svetainėje. Kontaktą naudosiu tik šiam prašymui. Mokinių duomenų nerašyk.</small>
@@ -256,7 +256,7 @@ const form = $('askForm');
 const GAMES = ['Prakeiktas serveris', 'Serverio įsilaužimas', 'Paslaptis stotyje Aurora', 'Grinčo serveris', 'Kitas žaidimas'];
 // Laukai: [id, pavadinimas, tipas, privalomas, ilgis arba variantai]. Naują prašymo tipą pridėk čia.
 const KINDS = {
-  pilna: { n: 'Pilna versija', p: 'Pirmas mėnuo nemokamas. Prieigą suteiksiu paskyrai, kurios el. paštą įrašysi.', send: 'Prašyti prieigos',
+  pilna: { n: 'Pilna versija', p: 'Pirmas mėnuo nemokamas vieną kartą, todėl išsaugosiu, kas juo pasinaudojo. Prieigą suteiksiu paskyrai, kurios el. paštą įrašysi.', send: 'Prašyti prieigos',
     f: [['plan', 'Ką renkiesi?', 'select', 1, ['Nemokamas pirmas mėnuo', 'Mėnesiui (1 €)', 'Metams (10 €)', 'Pratęsti prieigą']], ['kontaktas', 'Paskyros el. paštas', 'email', 1, 120], ['mokykla', 'Mokykla (nebūtina)', 'text', 0, 120]],
     make: v => ({ zaidimas: `Pilna versija: ${v.plan}`, moketu: /€|Pratęsti/.test(v.plan) ? 'taip' : 'galbūt', tekstas: `Laba diena, noriu pilnos versijos. Pasirinkau: ${v.plan}. Paskyros el. paštą nurodžiau prašyme.` }) },
   zaidimas: { n: 'Žaidimas pamokai', p: 'Papasakok, kokio žaidimo reikia. Galiu sukurti naują arba pritaikyti esamą.', send: 'Siųsti idėją',
@@ -275,7 +275,7 @@ function pickKind(k, game) {
   const old = {}; $('fields').querySelectorAll('input,textarea').forEach(i => { old[i.id] = i.value; });
   kind = k; const K = KINDS[k];
   $('kinds').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
-  $('kindP').textContent = K.p; $('send').textContent = K.send; $('err').textContent = '';
+  $('kindP').textContent = K.p; $('nameL').textContent = k === 'pilna' ? 'Vardas ir pavardė' : 'Vardas'; $('send').textContent = K.send; $('err').textContent = '';
   $('fields').innerHTML = K.f.map(([id, l, t, , x]) => `<label>${l}${t === 'select' ? `<select id="q_${id}">${x.map(o => `<option>${o}</option>`).join('')}</select>` : t === 'area' ? `<textarea id="q_${id}" maxlength="${x}" rows="4"></textarea>` : `<input id="q_${id}" type="${t}" maxlength="${x}"${t === 'email' ? ' autocomplete="email"' : ''}>`}</label>`).join('');
   Object.entries(old).forEach(([id, x]) => { const i = $(id); if (i) i.value = x; });
   if (game && $('q_game')) $('q_game').value = game;
@@ -293,6 +293,7 @@ form.onsubmit = async e => {
   const K = KINDS[kind], v = {}, stop = (id, t) => { $('err').textContent = t; $(id).focus(); };
   const name = $('fName').value.trim();
   if (!name) return stop('fName', 'Įrašyk vardą.');
+  if (kind === 'pilna' && !/\S\s+\S/.test(name)) return stop('fName', 'Įrašyk vardą ir pavardę.');
   for (const [id, l, t, must] of K.f) {
     v[id] = $('q_' + id).value.trim();
     if (must && !v[id]) return stop('q_' + id, `Užpildyk lauką „${l}“.`);

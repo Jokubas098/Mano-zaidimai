@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="pokalbis.css">
 <title>Mokytojų prašymai</title>
-<style>.pay{background:#0b7a4b;border-color:#0b7a4b;color:#fff;font-weight:700}.acc{font-weight:500}#note{font-weight:700;color:light-dark(#0b6640,#7fe3b5)}#note:empty{display:none}</style>
+<style>.pay{background:#0b7a4b;border-color:#0b7a4b;color:#fff;font-weight:700}.acc{font-weight:500}.used{font-weight:700;color:light-dark(#9a3b00,#ffc27a)}.mini{min-height:44px;padding:4px 12px;font-size:14px;margin-left:6px}#note{font-weight:700;color:light-dark(#0b6640,#7fe3b5)}#note:empty{display:none}</style>
 </head>
 <body>
 <header><h1>Mokytojų prašymai</h1><button id="out" hidden>Atsijungti</button></header>
@@ -66,6 +66,18 @@ try {
   }
   /* Prieigos suteikimas: įrašo el. paštą į „Serverio įsilaužimo“ mokytojų sąrašą (kolekcija mokytojai) */
   let teachers = new Map(), stopT = null;
+  /* Kas jau naudojosi nemokamu mėnesiu (kolekcija nemokami, dokumento id – el. paštas) */
+  let trials = [], stopU = null;
+  const plainName = n => String(n || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+  const sameMail = m => { let [a, b] = m.split('@'); a = a.split('+')[0]; if (/^(gmail|googlemail)\.com$/.test(b)) { a = a.replace(/\./g, ''); b = 'gmail.com'; } return a + '@' + b; };
+  const usedBy = x => { const m = mail(x), n = plainName(x.vardas); return trials.map(t => ({ ...t, byMail: !!m && sameMail(t.id) === sameMail(m), byName: !!n && plainName(t.vardas) === n })).filter(t => t.byMail || t.byName).sort((a, b) => b.byMail - a.byMail); };
+  function usedNote(x) {
+    const u = usedBy(x); if (!u.length) return [];
+    const t = u[0], p = el('p', t.byMail ? `Nemokamu mėnesiu jau naudojosi: ${t.id}, ${t.vardas}, ${date(t.data)}.` : `Toks pats vardas jau naudojosi nemokamu mėnesiu: ${t.vardas}, ${t.id}, ${date(t.data)}. Patikrink, ar tai tas pats žmogus.`, 'used');
+    const b = el('button', 'Nuimti žymą', 'mini');
+    b.onclick = () => { if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Tikrai nuimti?'; return; } Promise.all(u.filter(q => q.byMail === t.byMail).map(q => F.deleteDoc(F.doc(db, 'nemokami', q.id)))).catch(e => { console.error(e); $('note').textContent = 'Žymos nuimti nepavyko.'; }); };
+    p.append(' ', b); return [p];
+  }
   const date = d => d.toLocaleDateString('lt-LT');
   const isPlan = z => /pilna versija/i.test(z);
   const mail = x => { const m = String(x.kontaktas || '').trim().toLowerCase(); return /^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(m) ? m : ''; };
@@ -81,15 +93,18 @@ try {
     if (!paid && old && old > now) throw new Error('jau turi');
     const end = addMonths(old && old > now ? old : now, n);
     await F.setDoc(ref, { admin: false, iki: end });
+    let mark = '';
+    if (!paid) try { await F.setDoc(F.doc(db, 'nemokami', m), { vardas: String(x.vardas).slice(0, 80), data: now }); }
+    catch (e) { console.error(e); mark = ' Žymos „jau naudojosi“ išsaugoti nepavyko: paskelbk naujas „Firebase“ taisykles.'; }
     try { await sendMessage(d.id, 'autorius', `${paid ? 'Mokėjimas gautas, ačiū! ' : ''}Pilna versija įjungta iki ${date(end)}. Prisijunk žaidimuose paskyra, kurios el. paštą nurodei prašyme. Jei paskyros dar neturi, susikurk ją su tuo pačiu el. paštu ir patvirtink laiške.`); }
-    catch (e) { console.error(e); return `Prieiga suteikta iki ${date(end)}, bet žinutės mokytojui išsiųsti nepavyko. Parašyk jam pokalbyje.`; }
-    return `${m}: prieiga suteikta iki ${date(end)}, mokytojui išsiųsta žinutė.`;
+    catch (e) { console.error(e); return `Prieiga suteikta iki ${date(end)}, bet žinutės mokytojui išsiųsti nepavyko. Parašyk jam pokalbyje.${mark}`; }
+    return `${m}: prieiga suteikta iki ${date(end)}, mokytojui išsiųsta žinutė.${mark}`;
   }
   function grantBtn(d, [n, label, paid]) {
     const b = el('button', label, 'pay');
     b.onclick = async () => {
       const x = d.data(), t = teachers.get(mail(x)), now = new Date(), old = until(t);
-      if (!b.dataset.sure) { b.dataset.sure = 1; const more = old && old > now; b.textContent = `Patvirtinti: ${mail(x)} iki ${date(addMonths(more ? old : now, n))}${more ? ` (dabar iki ${date(old)}, pridedama ${n} mėn.)` : ''}`; setTimeout(() => { if (!b.disabled) { delete b.dataset.sure; b.textContent = label; } }, 8000); return; }
+      if (!b.dataset.sure) { b.dataset.sure = 1; const more = old && old > now; b.textContent = `${!paid && usedBy(x).length ? 'Jau naudojosi! Vis tiek suteikti' : 'Patvirtinti'}: ${mail(x)} iki ${date(addMonths(more ? old : now, n))}${more ? ` (dabar iki ${date(old)}, pridedama ${n} mėn.)` : ''}`; setTimeout(() => { if (!b.disabled) { delete b.dataset.sure; b.textContent = label; } }, 8000); return; }
       b.disabled = true;
       try { $('note').textContent = await grant(d, n, paid); }
       catch (e) { console.error(e); $('note').textContent = e.message === 'jau turi' ? 'Šis mokytojas jau turi galiojančią prieigą, todėl nemokamas mėnuo nepridėtas.' : e.message === 'neterminuota' ? 'Šis mokytojas jau turi neterminuotą prieigą.' : 'Prieigos suteikti nepavyko. Patikrink internetą ir ar paskelbtos naujausios „Firebase“ taisyklės.'; show(); }
@@ -107,14 +122,15 @@ try {
     const plan = isPlan(x.zaidimas);
     const has = teachers.get(mail(x)), active = has && until(has) > new Date();
     if (plan && mail(x) && !noEnd(has)) row.prepend(...plans(x.zaidimas).filter(p => p[2] || !active).map(p => grantBtn(d, p)));
-    c.append(h, el('p', info(x)), ...(plan ? [el('p', access(x), 'acc')] : []), el('p', x.sukurta ? x.sukurta.toDate().toLocaleString('lt-LT') : '', 's'), row);
+    c.append(h, el('p', info(x)), ...(plan ? [el('p', access(x), 'acc')] : []), ...(/nemokamas/i.test(x.zaidimas) ? usedNote(x) : []), el('p', x.sukurta ? x.sukurta.toDate().toLocaleString('lt-LT') : '', 's'), row);
     return c;
   }
   U.onAuthStateChanged(auth, user => {
-    stopList?.(); stopList = null; stopT?.(); stopT = null; teachers = new Map(); $('note').textContent = ''; close();
+    stopList?.(); stopList = null; stopT?.(); stopT = null; stopU?.(); stopU = null; trials = []; teachers = new Map(); $('note').textContent = ''; close();
     all = []; $('filt').hidden = true; $('list').replaceChildren(); $('login').hidden = !!user; $('out').hidden = !user; document.title = 'Mokytojų prašymai';
     if (!user) { say('Prisijunk ta pačia paskyra kaip „Serverio įsilaužime“.'); return; }
     say('Kraunama');
+    stopU = F.onSnapshot(F.collection(db, 'nemokami'), s => { trials = s.docs.map(t => ({ id: t.id, vardas: t.data().vardas, data: t.data().data.toDate() })); if (all.length) show(); }, e => console.error(e));
     stopT = F.onSnapshot(F.collection(db, 'mokytojai'), s => { teachers = new Map(s.docs.map(t => [t.id, t.data()])); if (all.length) show(); }, e => console.error(e));
     stopList = F.onSnapshot(F.query(F.collection(db, 'prasymai'), F.orderBy('sukurta', 'desc'), F.limit(200)), s => {
       const docs = [...s.docs].sort((a, b) => b.data().nauja - a.data().nauja), n = docs.filter(d => d.data().nauja).length;
