@@ -8,6 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="pokalbis.css">
 <title>Mokytojų prašymai</title>
+<style>.pay{background:#0b7a4b;border-color:#0b7a4b;color:#fff;font-weight:700}.acc{font-weight:500}#note{font-weight:700;color:light-dark(#0b6640,#7fe3b5)}#note:empty{display:none}</style>
 </head>
 <body>
 <header><h1>Mokytojų prašymai</h1><button id="out" hidden>Atsijungti</button></header>
@@ -18,6 +19,7 @@
     <label>Slaptažodis<input id="pw" type="password" autocomplete="current-password"></label>
     <button class="main">Prisijungti</button>
   </form>
+  <p id="note" role="status"></p>
   <div class="row" id="filt" hidden role="group" aria-label="Rodyti"></div>
   <div id="list"></div>
   <section id="talk" hidden>
@@ -40,7 +42,7 @@ try {
   const info = x => [x.mokykla, x.klase, x.kontaktas || 'kontakto nepaliko', String(x.zaidimas).startsWith('Pilna versija') || !/^(Klausimas|Problema|Naujas)/.test(x.zaidimas) ? `mokėtų: ${x.moketu}` : ''].filter(Boolean).join(', ');
 
   const TYPES = { visi: 'Visi', pilna: 'Pilna versija', zaidimas: 'Žaidimas pamokai', klausimas: 'Klausimai', problema: 'Problemos', kita: 'Kiti' };
-  const type = z => /^Pilna versija/.test(z) ? 'pilna' : /^Naujas žaidimas/.test(z) ? 'zaidimas' : /^Klausimas/.test(z) ? 'klausimas' : /^Problema/.test(z) ? 'problema' : 'kita';
+  const type = z => /pilna versija/i.test(z) ? 'pilna' : /^Naujas žaidimas/.test(z) ? 'zaidimas' : /^Klausimas/.test(z) ? 'klausimas' : /^Problema/.test(z) ? 'problema' : 'kita';
   let shown = 'visi', all = [];
   function show() {
     const cnt = k => all.filter(d => k === 'visi' || type(d.data().zaidimas) === k), keys = Object.keys(TYPES).filter(k => k === 'visi' || cnt(k).length);
@@ -62,6 +64,36 @@ try {
     for (let i = 0; i < all.docs.length; i += 400) { const b = F.writeBatch(db); all.docs.slice(i, i + 400).forEach(m => b.delete(m.ref)); await b.commit(); }
     await F.deleteDoc(ref);
   }
+  /* Prieigos suteikimas: įrašo el. paštą į „Serverio įsilaužimo“ mokytojų sąrašą (kolekcija mokytojai) */
+  let teachers = new Map(), stopT = null;
+  const date = d => d.toLocaleDateString('lt-LT');
+  const isPlan = z => /pilna versija/i.test(z);
+  const mail = x => { const m = String(x.kontaktas || '').trim().toLowerCase(); return /^[^\s@\/]+@[^\s@\/]+\.[^\s@\/]+$/.test(m) ? m : ''; };
+  function addMonths(from, n) { const d = new Date(from), day = d.getDate(); d.setDate(1); d.setMonth(d.getMonth() + n); d.setDate(Math.min(day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); d.setHours(23, 59, 59, 0); return d; }
+  const until = t => t && t.iki ? t.iki.toDate() : null;
+  const noEnd = t => !!t && (t.admin === true || !t.iki);
+  const access = x => { const m = mail(x), t = teachers.get(m); return !m ? 'Prašyme nėra el. pašto, todėl prieigą suteik per „Serverio įsilaužimo“ mokytojų sąrašą.' : !t ? 'Prieigos dar neturi.' : noEnd(t) ? 'Turi neterminuotą prieigą.' : until(t) > new Date() ? `Prieiga iki ${date(until(t))}.` : `Prieiga baigėsi ${date(until(t))}.`; };
+  function plans(z) { return /nemokamas/i.test(z) ? [[1, 'Suteikti nemokamą mėnesį', 0]] : /metams/i.test(z) ? [[12, 'Apmokėta: 12 mėnesių', 1]] : /mėnesiui/i.test(z) ? [[1, 'Apmokėta: 1 mėnuo', 1]] : [[1, 'Apmokėta: 1 mėnuo', 1], [12, 'Apmokėta: 12 mėnesių', 1]]; }
+  async function grant(d, n, paid) {
+    const x = d.data(), m = mail(x), ref = F.doc(db, 'mokytojai', m), snap = await F.getDocFromServer(ref), t = snap.exists() ? snap.data() : null;
+    if (noEnd(t)) throw new Error('neterminuota');
+    const now = new Date(), old = until(t), end = addMonths(old && old > now ? old : now, n);
+    await F.setDoc(ref, { admin: false, iki: end });
+    try { await sendMessage(d.id, 'autorius', `${paid ? 'Mokėjimas gautas, ačiū! ' : ''}Pilna versija įjungta iki ${date(end)}. Prisijunk žaidimuose paskyra, kurios el. paštą nurodei prašyme. Jei paskyros dar neturi, susikurk ją su tuo pačiu el. paštu ir patvirtink laiške.`); }
+    catch (e) { console.error(e); return `Prieiga suteikta iki ${date(end)}, bet žinutės mokytojui išsiųsti nepavyko. Parašyk jam pokalbyje.`; }
+    return `${m}: prieiga suteikta iki ${date(end)}, mokytojui išsiųsta žinutė.`;
+  }
+  function grantBtn(d, [n, label, paid]) {
+    const b = el('button', label, 'pay');
+    b.onclick = async () => {
+      const x = d.data(), t = teachers.get(mail(x)), now = new Date(), old = until(t);
+      if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = `Patvirtinti: ${mail(x)} iki ${date(addMonths(old && old > now ? old : now, n))}`; setTimeout(() => { if (!b.disabled) { delete b.dataset.sure; b.textContent = label; } }, 8000); return; }
+      b.disabled = true;
+      try { $('note').textContent = await grant(d, n, paid); }
+      catch (e) { console.error(e); $('note').textContent = e.message === 'neterminuota' ? 'Šis mokytojas jau turi neterminuotą prieigą.' : 'Prieigos suteikti nepavyko. Patikrink internetą ir ar paskelbtos naujausios „Firebase“ taisyklės.'; show(); }
+    };
+    return b;
+  }
   function card(d) {
     const x = d.data(), c = document.createElement('article'), h = el('h2', `${x.vardas}: ${x.zaidimas}`), row = el('div', '', 'row');
     if (x.nauja) h.append(el('span', 'Laukia atsakymo', 'new'));
@@ -70,14 +102,17 @@ try {
     done.onclick = () => F.updateDoc(d.ref, { nauja: false }).catch(() => say('Pažymėti nepavyko.'));
     del.onclick = () => { if (del.dataset.sure) remove(d.ref).catch(() => say('Ištrinti nepavyko.')); else { del.dataset.sure = 1; del.textContent = 'Tikrai ištrinti pokalbį?'; } };
     row.append(go); if (x.nauja) row.append(done); row.append(del);
-    c.append(h, el('p', info(x)), el('p', x.sukurta ? x.sukurta.toDate().toLocaleString('lt-LT') : '', 's'), row);
+    const plan = isPlan(x.zaidimas);
+    if (plan && mail(x) && !noEnd(teachers.get(mail(x)))) row.prepend(...plans(x.zaidimas).map(p => grantBtn(d, p)));
+    c.append(h, el('p', info(x)), ...(plan ? [el('p', access(x), 'acc')] : []), el('p', x.sukurta ? x.sukurta.toDate().toLocaleString('lt-LT') : '', 's'), row);
     return c;
   }
   U.onAuthStateChanged(auth, user => {
-    stopList?.(); stopList = null; close();
+    stopList?.(); stopList = null; stopT?.(); stopT = null; teachers = new Map(); $('note').textContent = ''; close();
     all = []; $('filt').hidden = true; $('list').replaceChildren(); $('login').hidden = !!user; $('out').hidden = !user; document.title = 'Mokytojų prašymai';
     if (!user) { say('Prisijunk ta pačia paskyra kaip „Serverio įsilaužime“.'); return; }
     say('Kraunama');
+    stopT = F.onSnapshot(F.collection(db, 'mokytojai'), s => { teachers = new Map(s.docs.map(t => [t.id, t.data()])); if (all.length) show(); }, e => console.error(e));
     stopList = F.onSnapshot(F.query(F.collection(db, 'prasymai'), F.orderBy('sukurta', 'desc'), F.limit(200)), s => {
       const docs = [...s.docs].sort((a, b) => b.data().nauja - a.data().nauja), n = docs.filter(d => d.data().nauja).length;
       say(s.empty ? 'Prašymų dar nėra.' : `Laukia atsakymo: ${n}. Iš viso: ${s.size}.`);
