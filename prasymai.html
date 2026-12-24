@@ -18,6 +18,7 @@
     <label>Slaptažodis<input id="pw" type="password" autocomplete="current-password"></label>
     <button class="main">Prisijungti</button>
   </form>
+  <div class="row" id="filt" hidden role="group" aria-label="Rodyti"></div>
   <div id="list"></div>
   <section id="talk" hidden>
     <button id="back">Visi prašymai</button>
@@ -29,19 +30,29 @@
   </section>
 </main>
 <script type="module">
-import { firebase, sendMessage, watch, composer } from './pokalbis.js';
+import { firebase, sendMessage, watch, composer } from './pokalbis.js?v=2';
 const $ = id => document.getElementById(id), say = t => { $('msg').textContent = t; };
 const el = (tag, text, cls = '') => { const e = document.createElement(tag); e.textContent = text; e.className = cls; return e; };
 try {
   const { app, F, db } = await firebase();
   const U = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js'), auth = U.getAuth(app);
   let stopList = null, stopTalk = null, code = '', turn = 0;
-  const info = x => [x.mokykla, x.klase, x.kontaktas || 'kontakto nepaliko', `mokama versija: ${x.moketu}`].filter(Boolean).join(', ');
+  const info = x => [x.mokykla, x.klase, x.kontaktas || 'kontakto nepaliko', String(x.zaidimas).startsWith('Pilna versija') || !/^(Klausimas|Problema|Naujas)/.test(x.zaidimas) ? `mokėtų: ${x.moketu}` : ''].filter(Boolean).join(', ');
 
-  function close() { turn++; stopTalk?.(); stopTalk = null; code = ''; $('talk').hidden = true; $('list').hidden = false; $('text').value = ''; $('err').textContent = ''; }
+  const TYPES = { visi: 'Visi', pilna: 'Pilna versija', zaidimas: 'Žaidimas pamokai', klausimas: 'Klausimai', problema: 'Problemos', kita: 'Kiti' };
+  const type = z => /^Pilna versija/.test(z) ? 'pilna' : /^Naujas žaidimas/.test(z) ? 'zaidimas' : /^Klausimas/.test(z) ? 'klausimas' : /^Problema/.test(z) ? 'problema' : 'kita';
+  let shown = 'visi', all = [];
+  function show() {
+    const cnt = k => all.filter(d => k === 'visi' || type(d.data().zaidimas) === k), keys = Object.keys(TYPES).filter(k => k === 'visi' || cnt(k).length);
+    if (!keys.includes(shown)) shown = 'visi';
+    $('filt').replaceChildren(...keys.map(k => { const b = el('button', `${TYPES[k]} (${cnt(k).length})`, k === shown ? 'main' : ''); b.setAttribute('aria-pressed', k === shown); b.onclick = () => { shown = k; show(); }; return b; }));
+    $('filt').hidden = !all.length || !$('talk').hidden;
+    $('list').replaceChildren(...cnt(shown).map(card));
+  }
+  function close() { turn++; stopTalk?.(); stopTalk = null; code = ''; $('talk').hidden = true; $('list').hidden = false; $('filt').hidden = !all.length; $('text').value = ''; $('err').textContent = ''; }
   async function open(d) {
     close(); const t = turn, x = d.data();
-    code = d.id; $('list').hidden = true; $('talk').hidden = false; $('chat').replaceChildren();
+    code = d.id; $('list').hidden = true; $('filt').hidden = true; $('talk').hidden = false; $('chat').replaceChildren();
     $('who').textContent = `${x.vardas}: ${x.zaidimas}`; $('info').textContent = info(x);
     const s = await watch(d.id, 'autorius', $('chat'), st => { if (st === 'error') $('err').textContent = 'Pokalbio parodyti nepavyko.'; });
     t === turn ? stopTalk = s : s();
@@ -64,14 +75,14 @@ try {
   }
   U.onAuthStateChanged(auth, user => {
     stopList?.(); stopList = null; close();
-    $('list').replaceChildren(); $('login').hidden = !!user; $('out').hidden = !user; document.title = 'Mokytojų prašymai';
+    all = []; $('filt').hidden = true; $('list').replaceChildren(); $('login').hidden = !!user; $('out').hidden = !user; document.title = 'Mokytojų prašymai';
     if (!user) { say('Prisijunk ta pačia paskyra kaip „Serverio įsilaužime“.'); return; }
     say('Kraunama');
     stopList = F.onSnapshot(F.query(F.collection(db, 'prasymai'), F.orderBy('sukurta', 'desc'), F.limit(200)), s => {
       const docs = [...s.docs].sort((a, b) => b.data().nauja - a.data().nauja), n = docs.filter(d => d.data().nauja).length;
       say(s.empty ? 'Prašymų dar nėra.' : `Laukia atsakymo: ${n}. Iš viso: ${s.size}.`);
       document.title = (n ? `(${n}) ` : '') + 'Mokytojų prašymai';
-      $('list').replaceChildren(...docs.map(card));
+      all = docs; show();
     }, () => say('Prašymų parodyti negalima. Patikrink, ar paskelbtos naujos taisyklės ir ar ši paskyra yra administratoriaus.'));
   });
   $('login').onsubmit = async e => {

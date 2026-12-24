@@ -26,7 +26,7 @@
   </section>
 </main>
 <script type="module">
-import { showCode, readCode, sendMessage, watch, composer } from './pokalbis.js';
+import { showCode, readCode, sendMessage, watch, composer } from './pokalbis.js?v=2';
 const $ = id => document.getElementById(id), err = t => { $('msg').textContent = t; };
 const keep = { get: () => { try { return localStorage.getItem('pokalbis') || ''; } catch { return ''; } }, set: v => { try { v ? localStorage.setItem('pokalbis', v) : localStorage.removeItem('pokalbis'); } catch {} } };
 let code = '', stop = null, turn = 0;

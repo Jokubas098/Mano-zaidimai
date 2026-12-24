@@ -18,11 +18,10 @@ export const readCode = t => { const c = t.toUpperCase().replace(/[^A-Z0-9]/g, '
 
 const timeout = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('laikas')), 15000))]);
 
-export async function sendRequest(r) {
+export async function sendRequest({ tekstas, ...r }) {
   const { F, db } = await firebase(), code = newCode(), ref = F.doc(db, 'prasymai', code), b = F.writeBatch(db);
   b.set(ref, { ...r, nauja: true, sukurta: F.serverTimestamp() });
-  const text = `Laba diena, domina: ${r.zaidimas}.` + (r.klase ? ` Dalykas ir klasė: ${r.klase}.` : '');
-  b.set(F.doc(F.collection(ref, 'zinutes')), { kas: 'mokytojas', tekstas: text, laikas: F.serverTimestamp() });
+  b.set(F.doc(F.collection(ref, 'zinutes')), { kas: 'mokytojas', tekstas: tekstas.slice(0, 1000), laikas: F.serverTimestamp() });
   await timeout(b.commit());
   return code;
 }
