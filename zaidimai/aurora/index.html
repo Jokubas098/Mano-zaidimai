@@ -82,7 +82,7 @@ button:focus-visible,input:focus-visible,.hs:focus-visible{outline:4px solid var
 .dots svg{width:40px;height:40px}.dots i{width:40px;height:40px;border-radius:50%;display:inline-block}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;width:min(100%,330px);margin:16px auto;background:#8a5a3c;padding:8px;border-radius:12px}
 .tiles button{aspect-ratio:1;padding:0;border:0;cursor:pointer;background:#0b1630;display:block}
-.tiles svg{width:100%;height:100%;display:block}
+.tiles svg{width:100%;height:100%;display:block}.tiles .fix{outline:3px solid #06d6a0;outline-offset:-3px;cursor:default}
 .mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
 .mem button{aspect-ratio:3/4;border:0;border-radius:14px;cursor:pointer;background:var(--or);box-shadow:0 4px 0 #c9621d;display:grid;place-items:center;padding:6px;transition:transform .25s}
 .mem button.up{background:#f3f7fa;box-shadow:0 4px 0 #cfd8de;transform:rotateY(180deg)}
@@ -254,7 +254,7 @@ button:focus-visible,input:focus-visible,.hs:focus-visible{outline:4px solid var
 <div class="modal" id="modal" hidden><div class="pop" id="pop" role="dialog" aria-modal="true"></div></div>
 </main>
 
-<script src="dirbtuve.js?v=1"></script>
+<script src="dirbtuve.js?v=2"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -392,9 +392,9 @@ const ACT={
  door:()=>{if(S.cardUsed)return go(1);if(!S.card)return say('Durys užrakintos. Šalia – kortelių skaitytuvas. Reikia raktų kortelės.');
   (L?(...a)=>alock(1,'Durų spyna','Kortelė priimta! Užduotis paslėpta paveiksle virš stalo.',a[4]):lock)(4,'1969','Durų kodas','Kortelė priimta! Dabar reikia keturženklio kodo. Virš klaviatūros užrašyta: „Metai, kai žmogus pirmą kartą žengė Mėnuliu. Senovės romėnai juos užrašytų taip, kaip paveiksle.“',()=>{S.cardUsed=true;S.card=false;render();say('Durys atsidarė!');setTimeout(()=>go(1),1300)})},
  frame:()=>{if(S.picDone)return L?task(1,'Kita paveikslo pusė','Šią užduotį išsprendęs atrakinsi duris:'):open(`<h2>Paveikslas</h2><div class="tiles">${S.rot.map((r,i)=>`<button type="button" disabled><svg viewBox="0 0 75 75">${tile(i,0)}</svg></button>`).join('')}</div><p class="center">Astronautas Mėnulyje ir paslaptingos raidės <b>MCMLXIX</b>.</p>`);
-  open(`<h2>Sumaišytas paveikslas</h2><p>Kažkas pasuko paveikslo dalis. Spausk dalį, kad ji pasisuktų.</p><div class="tiles" id="tl"></div>`,p=>{const tl=p.querySelector('#tl');
-   const draw=()=>{tl.innerHTML=S.rot.map((r,i)=>`<button type="button" data-t="${i}" aria-label="Dalis ${i+1}"><svg viewBox="0 0 75 75">${tile(i,r)}</svg></button>`).join('');
-    tl.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.t;S.rot[i]=(S.rot[i]+1)%4;tone(420,.05);draw();tl.querySelector(`[data-t="${i}"]`).focus();
+  open(`<h2>Sumaišytas paveikslas</h2><p>Kažkas pasuko paveikslo dalis. Spausk dalį, kad ji pasisuktų. Teisingai pasukta dalis užsifiksuoja.</p><div class="tiles" id="tl"></div>`,p=>{const tl=p.querySelector('#tl');
+   const draw=()=>{tl.innerHTML=S.rot.map((r,i)=>`<button type="button" data-t="${i}" aria-label="Dalis ${i+1}${r?'':', teisinga'}" ${r?'':'disabled class="fix"'}><svg viewBox="0 0 75 75">${tile(i,r)}</svg></button>`).join('');
+    tl.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.t;S.rot[i]=(S.rot[i]+1)%4;tone(S.rot[i]?420:760,S.rot[i]?.05:.12);draw();(tl.querySelector(`[data-t="${i}"]:not([disabled])`)||tl.querySelector('button:not([disabled])')||p.querySelector('.x')).focus();
      if(S.rot.every(x=>x===0)){S.picDone=true;yay();render();setTimeout(()=>{p.insertAdjacentHTML('beforeend',`<p class="center f" style="font-size:22px;color:#06a37a">${L?'Paveikslas sudėtas! Uždaryk ir spausk jį dar kartą: kitoje pusėje kažkas parašyta.':'Paveikslas sudėtas! Ką reiškia šios raidės?'}</p>`);tl.querySelectorAll('button').forEach(x=>x.disabled=true)},50)}}))};draw()})},
  cab:()=>{if(S.food||S.fed)return say('Spintelė atidaryta. Daugiau nieko naudingo.');
   const own=L&&L.p&&L.p.length?L.p:null;
